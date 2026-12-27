@@ -1,0 +1,2990 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark" data-accent="indigo">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AetherMES — Dashboard Monitoring Produksi 2026</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js 4 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* ============================================================
+       AETHERMES 2026 DESIGN SYSTEM & MOBILE-FIRST GAS IFRAME FIXES
+       ============================================================ */
+    :root {
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --radius-xl: 20px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --radius-pill: 999px;
+
+      --sidebar-w: 260px;
+      --sidebar-w-collapsed: 76px;
+      --topbar-h: 64px;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --transition-fast: 170ms var(--ease-out);
+      --transition-base: 260ms var(--ease-out);
+
+      /* Default Accent: Indigo */
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.14);
+      --accent-border: rgba(99, 102, 241, 0.38);
+      --accent-glow: rgba(99, 102, 241, 0.24);
+      --accent-2: #06b6d4;
+      --accent-grad: linear-gradient(135deg, #6366f1 0%, #22d3ee 100%);
+
+      /* Semantic Colors */
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --emerald-border: rgba(16, 185, 129, 0.35);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.35);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.14);
+      --rose-border: rgba(244, 63, 94, 0.36);
+      --sky: #0ea5e9;
+      --sky-soft: rgba(14, 165, 233, 0.14);
+      --sky-border: rgba(14, 165, 233, 0.34);
+    }
+
+    [data-accent="emerald"] {
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --accent-border: rgba(16, 185, 129, 0.38);
+      --accent-glow: rgba(16, 185, 129, 0.24);
+      --accent-2: #06b6d4;
+      --accent-grad: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
+    }
+    [data-accent="amber"] {
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --accent-border: rgba(245, 158, 11, 0.38);
+      --accent-glow: rgba(245, 158, 11, 0.24);
+      --accent-2: #f97316;
+      --accent-grad: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
+    }
+    [data-accent="sky"] {
+      --accent: #0ea5e9;
+      --accent-soft: rgba(14, 165, 233, 0.14);
+      --accent-border: rgba(14, 165, 233, 0.38);
+      --accent-glow: rgba(14, 165, 233, 0.24);
+      --accent-2: #6366f1;
+      --accent-grad: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+    }
+
+    /* Obsidian Dark Mode (Default) */
+    [data-theme="dark"] {
+      --bg: #07090e;
+      --bg-elevated: #0f1522;
+      --glass-bg: rgba(15, 21, 34, 0.88);
+      --glass-bg-strong: rgba(13, 18, 30, 0.96);
+      --glass-bg-hover: rgba(22, 30, 48, 0.92);
+      --border: rgba(255, 255, 255, 0.085);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --shadow-card: 0 12px 32px -14px rgba(0, 0, 0, 0.62);
+      --shadow-pop: 0 24px 64px -16px rgba(0, 0, 0, 0.82);
+      --mesh-1: rgba(99, 102, 241, 0.14);
+      --mesh-2: rgba(16, 185, 129, 0.09);
+      --mesh-3: rgba(14, 165, 233, 0.10);
+      --input-bg: rgba(255, 255, 255, 0.045);
+      --row-hover: rgba(255, 255, 255, 0.035);
+      --chart-grid: rgba(255, 255, 255, 0.06);
+      --chart-tick: #7c8596;
+      --tooltip-bg: rgba(12, 16, 26, 0.96);
+    }
+
+    /* Crisp Light Mode */
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-elevated: #ffffff;
+      --glass-bg: rgba(255, 255, 255, 0.92);
+      --glass-bg-strong: rgba(255, 255, 255, 0.97);
+      --glass-bg-hover: rgba(255, 255, 255, 1);
+      --border: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.16);
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --shadow-card: 0 10px 30px -14px rgba(15, 23, 42, 0.10);
+      --shadow-pop: 0 24px 60px -16px rgba(15, 23, 42, 0.22);
+      --mesh-1: rgba(99, 102, 241, 0.08);
+      --mesh-2: rgba(16, 185, 129, 0.07);
+      --mesh-3: rgba(14, 165, 233, 0.08);
+      --input-bg: rgba(15, 23, 42, 0.04);
+      --row-hover: rgba(15, 23, 42, 0.035);
+      --chart-grid: rgba(15, 23, 42, 0.07);
+      --chart-tick: #64748b;
+      --tooltip-bg: rgba(255, 255, 255, 0.98);
+    }
+
+    /* Universal Box Sizing & Safe Tap */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Critical GAS iframe fix: explicit bg on both html & body, natural scroll, zero 100vw */
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: clip;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+      transition: background-color 260ms ease, color 220ms ease;
+    }
+
+    /* Subtle Ambient Backdrop */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background:
+        radial-gradient(640px circle at 10% 6%, var(--mesh-1), transparent 65%),
+        radial-gradient(560px circle at 92% 10%, var(--mesh-3), transparent 60%),
+        radial-gradient(600px circle at 60% 94%, var(--mesh-2), transparent 65%);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+
+    /* ============================================================
+       APP SHELL & SIDEBAR (DESKTOP RAIL + MOBILE OFF-CANVAS)
+       ============================================================ */
+    .app-shell {
+      display: flex;
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      min-width: 0;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      bottom: 12px;
+      width: var(--sidebar-w);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 12px;
+      border-radius: var(--radius-xl);
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      overflow: visible;
+      transition: width var(--transition-base), transform var(--transition-base), visibility var(--transition-base);
+    }
+
+    .sidebar.collapsed {
+      width: var(--sidebar-w-collapsed);
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 4px 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+      min-height: 46px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      text-align: left;
+      padding: 0;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--accent-grad);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 6px 18px -4px var(--accent-glow);
+      transition: transform var(--transition-fast);
+    }
+    .brand:hover .brand-logo { transform: scale(1.05); }
+
+    .brand-text { display: flex; flex-direction: column; white-space: nowrap; }
+    .brand-name { font-size: 15px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.1; }
+    .brand-tag { font-size: 10px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 2px; }
+
+    .sidebar-rail-btn {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--input-bg);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: var(--transition-fast);
+    }
+    .sidebar-rail-btn:hover { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+
+    /* Expand strip button (>) visible at top of collapsed desktop rail */
+    .sidebar-expand-strip {
+      display: none;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    .sidebar.collapsed .sidebar-expand-strip { display: flex; }
+
+    .expand-circle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 4px 14px -4px var(--accent-glow);
+      transition: var(--transition-fast);
+    }
+    .expand-circle-btn:hover { background: var(--accent); color: #fff; transform: scale(1.07); }
+
+    .mobile-close-btn {
+      display: none;
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--input-bg);
+      color: var(--text);
+      place-items: center;
+      cursor: pointer;
+    }
+    .mobile-close-btn:hover { background: var(--rose-soft); color: var(--rose); border-color: var(--rose-border); }
+
+    .sidebar.collapsed .sidebar-header { justify-content: center; padding-inline: 0; }
+    .sidebar.collapsed .brand-text,
+    .sidebar.collapsed .sidebar-rail-btn,
+    .sidebar.collapsed .nav-section-title,
+    .sidebar.collapsed .nav-label,
+    .sidebar.collapsed .nav-badge,
+    .sidebar.collapsed .workspace-pill-text,
+    .sidebar.collapsed .profile-info { display: none; }
+    .sidebar.collapsed .nav-item { justify-content: center; padding: 11px 0; }
+    .sidebar.collapsed .workspace-pill,
+    .sidebar.collapsed .profile-card { justify-content: center; padding: 8px; }
+
+    .nav-section-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      white-space: nowrap;
+    }
+
+    .nav-list { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+
+    .nav-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      white-space: nowrap;
+      transition: var(--transition-fast);
+    }
+    .nav-item:hover { color: var(--text); background: var(--row-hover); }
+    .nav-item.active { color: var(--text); background: var(--accent-soft); border-color: var(--accent-border); }
+    .nav-item.active svg { color: var(--accent); }
+
+    .nav-badge {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: var(--rose-soft);
+      color: var(--rose);
+    }
+
+    /* Unclipped hover tooltip when rail is collapsed */
+    .sidebar.collapsed .nav-item::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      left: calc(100% + 12px);
+      top: 50%;
+      transform: translateY(-50%) translateX(-6px);
+      background: var(--glass-bg-strong);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-pop);
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 140ms ease, transform 140ms ease;
+      z-index: 1200;
+    }
+    .sidebar.collapsed .nav-item:hover::after {
+      opacity: 1;
+      transform: translateY(-50%) translateX(0);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .workspace-pill {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 11px;
+      border-radius: 11px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .pulse-dot {
+      flex-shrink: 0;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      animation: pulse-green 2s infinite;
+    }
+    @keyframes pulse-green {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    .profile-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 9px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .profile-card:hover { background: var(--row-hover); }
+    .avatar-circle {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--accent-grad);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+    .profile-info { display: flex; flex-direction: column; min-width: 0; }
+    .profile-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .profile-role { font-size: 11px; color: var(--text-muted); }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 950;
+    }
+    .sidebar-overlay.show { display: block; }
+
+    /* ============================================================
+       MAIN CONTENT & TOPBAR
+       ============================================================ */
+    .main-wrap {
+      flex: 1;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      margin-left: calc(var(--sidebar-w) + 24px);
+      padding-right: 16px;
+      padding-bottom: calc(36px + env(safe-area-inset-bottom));
+      transition: margin-left var(--transition-base);
+    }
+    .sidebar.collapsed ~ .main-wrap {
+      margin-left: calc(var(--sidebar-w-collapsed) + 24px);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 12px;
+      z-index: 40;
+      min-height: var(--topbar-h);
+      margin-top: 12px;
+      margin-bottom: 18px;
+      padding: 8px 14px;
+      border-radius: var(--radius-xl);
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .permanent-sidebar-toggle {
+      flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--border-strong);
+      background: var(--input-bg);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: var(--transition-fast);
+    }
+    .permanent-sidebar-toggle:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .page-title-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+    .page-title-text {
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .page-sub-hint {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .live-clock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: var(--radius-pill);
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .cmd-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 38px;
+      padding: 0 11px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: var(--transition-fast);
+    }
+    .cmd-trigger:hover { color: var(--text); border-color: var(--border-strong); }
+    .cmd-kbd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: var(--glass-bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .icon-btn {
+      flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: var(--transition-fast);
+    }
+    .icon-btn:hover { color: var(--text); border-color: var(--border-strong); background: var(--glass-bg-hover); }
+
+    .main-content {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    /* Kiosk Mode */
+    body.kiosk-mode .sidebar,
+    body.kiosk-mode .topbar { display: none !important; }
+    body.kiosk-mode .main-wrap { margin: 0 !important; padding: 14px 16px 40px !important; }
+    .kiosk-exit-badge {
+      display: none;
+      position: fixed;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      right: 18px;
+      z-index: 1100;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--accent-border);
+      background: var(--glass-bg-strong);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-pop);
+      align-items: center;
+      gap: 8px;
+    }
+    body.kiosk-mode .kiosk-exit-badge { display: inline-flex; }
+
+    /* ============================================================
+       BENTO CARDS & CONTAINED CURSOR GLOW
+       ============================================================ */
+    .card, .kpi-card {
+      position: relative;
+      border-radius: var(--radius-xl);
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px) saturate(150%);
+      -webkit-backdrop-filter: blur(16px) saturate(150%);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      padding: 18px;
+      overflow: hidden;
+      min-width: 0;
+      transition: transform var(--transition-base), border-color var(--transition-base);
+    }
+    .card::before, .kpi-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), var(--accent-glow), transparent 70%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 250ms ease;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .card:hover, .kpi-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+      .card:hover::before, .kpi-card:hover::before { opacity: 1; }
+    }
+
+    .page-view { display: none; animation: pageReveal 240ms var(--ease-out); min-width: 0; }
+    .page-view.active { display: block; }
+    @keyframes pageReveal { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ============================================================
+       HERO BAR, MOBILE STATUS ROW & SHIFT SELECTOR
+       ============================================================ */
+    .mobile-status-row {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .mobile-clock-compact {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .hero-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      min-width: 0;
+    }
+    .hero-greeting { min-width: 0; flex: 1 1 280px; }
+    .hero-greeting h1 {
+      font-size: clamp(1.28rem, 2.1vw, 1.85rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      margin: 0;
+    }
+    .hero-greeting p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin: 4px 0 0;
+      line-height: 1.45;
+    }
+    .controls-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .segmented {
+      display: flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: 11px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      gap: 2px;
+      min-width: 0;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: center;
+      transition: var(--transition-fast);
+    }
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active {
+      background: var(--glass-bg-strong);
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+    }
+    .label-short { display: none; }
+    .label-full { display: inline; }
+
+    .live-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--emerald-border);
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .live-toggle-btn.paused {
+      border-color: var(--border-strong);
+      background: var(--input-bg);
+      color: var(--text-muted);
+    }
+    .live-toggle-btn.paused .pulse-dot { background: var(--text-muted); animation: none; }
+
+    /* Buttons */
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      height: 36px; padding: 0 14px; border-radius: 11px; border: none;
+      background: var(--accent-grad); color: #fff; font-family: inherit;
+      font-size: 12.5px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 6px 18px -6px var(--accent-glow); white-space: nowrap;
+    }
+    .btn-ghost {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      height: 36px; padding: 0 12px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--input-bg); color: var(--text); font-family: inherit;
+      font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .btn-danger {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      height: 36px; padding: 0 12px; border-radius: 11px; border: 1px solid var(--rose-border);
+      background: var(--rose-soft); color: var(--rose); font-family: inherit;
+      font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .btn-danger:hover { background: var(--rose); color: #fff; }
+    .btn-success {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 30px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--emerald-border);
+      background: var(--emerald-soft); color: var(--emerald); font-family: inherit;
+      font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .btn-success:hover { background: var(--emerald); color: #fff; }
+
+    /* ============================================================
+       AI COPILOT BAR & HORIZONTAL SCROLLABLE CHIPS
+       ============================================================ */
+    .copilot-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      min-width: 0;
+    }
+    .copilot-form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 5px 5px 13px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg);
+      border: 1px solid var(--accent-border);
+      flex: 1 1 320px;
+      min-width: 0;
+    }
+    .copilot-input {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      text-overflow: ellipsis;
+    }
+    .copilot-input::placeholder { color: var(--text-muted); }
+    .ai-send-btn {
+      flex-shrink: 0;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 8px 14px;
+      background: var(--accent-grad);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .ai-chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-width: 0;
+    }
+    .ai-chip {
+      flex: 0 0 auto;
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--glass-bg);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: var(--transition-fast);
+    }
+    .ai-chip:hover { color: var(--text); border-color: var(--accent-border); background: var(--accent-soft); }
+
+    .ai-response-box {
+      display: none;
+      margin-bottom: 14px;
+      padding: 12px 15px;
+      border-radius: var(--radius-lg);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      font-size: 13px;
+      line-height: 1.5;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .ai-response-box.show { display: flex; }
+
+    /* ============================================================
+       KPI BENTO GRID & DASHBOARD GRIDS
+       ============================================================ */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+      min-width: 0;
+    }
+    .wo-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+      min-width: 0;
+    }
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+      min-width: 0;
+    }
+    .col-span-7 { grid-column: span 7; min-width: 0; }
+    .col-span-5 { grid-column: span 5; min-width: 0; }
+    .col-span-6 { grid-column: span 6; min-width: 0; }
+    .col-span-12 { grid-column: span 12; min-width: 0; }
+
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+    .kpi-value {
+      font-size: clamp(1.35rem, 1.85vw, 1.85rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kpi-sub { font-size: 11.5px; color: var(--text-muted); line-height: 1.35; }
+
+    .progress-track {
+      height: 6px;
+      width: 100%;
+      border-radius: 99px;
+      background: var(--input-bg);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--accent-grad);
+      transition: width 450ms var(--ease-out);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .badge-running { background: var(--emerald-soft); color: var(--emerald); }
+    .badge-warning { background: var(--amber-soft); color: var(--amber); }
+    .badge-down { background: var(--rose-soft); color: var(--rose); }
+    .badge-idle { background: var(--sky-soft); color: var(--sky); }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      min-width: 0;
+    }
+    .card-title { font-size: 15px; font-weight: 700; margin: 0; }
+    .card-subtitle { font-size: 12px; color: var(--text-muted); margin: 2px 0 0; }
+
+    .chart-box { position: relative; width: 100%; max-width: 100%; min-width: 0; height: 270px; }
+    .chart-box-sm { position: relative; width: 100%; max-width: 100%; min-width: 0; height: 220px; }
+    .chart-fallback {
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      height: 100%; padding: 16px; color: var(--text-muted); font-size: 12.5px;
+      border: 1px dashed var(--border-strong); border-radius: 12px;
+    }
+
+    /* Compact Machine Status List on Overview */
+    .compact-machine-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+    .cm-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 11px; border-radius: 12px; background: var(--input-bg); border: 1px solid var(--border);
+      min-width: 0;
+    }
+    .cm-info { min-width: 0; }
+    .cm-id { font-size: 12px; font-weight: 700; }
+    .cm-name { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Live Feed */
+    .feed-list { display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; }
+    .feed-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 10px 12px; border-radius: 12px; background: var(--input-bg); border: 1px solid var(--border);
+      min-width: 0;
+    }
+    .feed-body { font-size: 12.5px; line-height: 1.4; flex: 1; min-width: 0; }
+    .feed-body strong { display: block; word-break: break-word; }
+    .feed-body span { font-size: 11.5px; color: var(--text-muted); }
+    .feed-time { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); white-space: nowrap; flex-shrink: 0; }
+
+    /* Heatmap */
+    .heatmap-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .heatmap-grid { display: grid; grid-template-columns: 74px repeat(8, minmax(54px, 1fr)); gap: 6px; min-width: 540px; }
+    .hm-head { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); text-align: center; padding-bottom: 4px; font-weight: 600; }
+    .hm-label { font-size: 12px; font-weight: 700; display: flex; align-items: center; color: var(--text-secondary); }
+    .hm-cell {
+      height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; border: 1px solid var(--border);
+    }
+
+    /* Machine Floor Map Grid */
+    .machine-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; min-width: 0; }
+    .machine-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .mm-box { padding: 7px 9px; border-radius: 9px; background: var(--input-bg); min-width: 0; }
+    .mm-lbl { font-size: 10.5px; color: var(--text-muted); }
+    .mm-val { font-size: 13px; font-weight: 700; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mc-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+
+    /* Toolbar & Tables */
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; min-width: 0; }
+    .search-wrap { position: relative; flex: 1 1 200px; max-width: 320px; min-width: 0; }
+    .search-wrap svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+    .search-input {
+      width: 100%; height: 38px; padding: 0 12px 0 36px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--input-bg);
+      color: var(--text); font-family: inherit; font-size: 13px; outline: none;
+    }
+    .search-input:focus { border-color: var(--accent-border); }
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .filter-pill {
+      padding: 6px 11px; border-radius: var(--radius-pill); border: 1px solid var(--border);
+      background: transparent; color: var(--text-secondary); font-family: inherit;
+      font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .filter-pill.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+
+    .scroll-hint { display: none; font-size: 11px; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
+    .table-scroll {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 640px; }
+    th {
+      text-align: left; padding: 10px 12px; font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted);
+      border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    th.sortable { cursor: pointer; }
+    th.sortable:hover { color: var(--text); }
+    td { padding: 12px; font-size: 13px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tbody tr:hover { background: var(--row-hover); }
+    tbody tr:last-child td { border-bottom: none; }
+
+    /* Settings */
+    .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .accent-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .accent-swatch {
+      display: inline-flex; align-items: center; gap: 8px; padding: 8px 13px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--input-bg); color: var(--text);
+      font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .accent-swatch.active { border-color: var(--accent); background: var(--accent-soft); }
+    .swatch-dot { width: 13px; height: 13px; border-radius: 50%; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); gap: 12px; }
+    .toggle-row:last-child { border-bottom: none; }
+    .range-slider { width: 100%; accent-color: var(--accent); margin-top: 6px; cursor: pointer; }
+
+    .switch { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; border-radius: 99px; background: var(--input-bg); border: 1px solid var(--border-strong); cursor: pointer; transition: var(--transition-fast); }
+    .slider::before { content: ''; position: absolute; height: 16px; width: 16px; left: 3px; top: 3px; border-radius: 50%; background: var(--text-secondary); transition: var(--transition-fast); }
+    .switch input:checked + .slider { background: var(--accent); border-color: var(--accent); }
+    .switch input:checked + .slider::before { transform: translateX(20px); background: #fff; }
+
+    /* Modals */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 1200;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      align-items: center; justify-content: center;
+      padding: 10px;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-card {
+      width: calc(100% - 20px);
+      max-width: 520px;
+      border-radius: var(--radius-xl);
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-pop);
+      padding: 20px;
+      max-height: 88dvh;
+      overflow-y: auto;
+    }
+    .form-group { margin-bottom: 12px; }
+    .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
+    .form-control {
+      width: 100%; height: 40px; padding: 0 12px; border-radius: 10px;
+      border: 1px solid var(--border-strong); background: var(--input-bg);
+      color: var(--text); font-family: inherit; font-size: 14px; outline: none;
+    }
+    select.form-control option { background: var(--bg-elevated); color: var(--text); }
+    textarea.form-control { height: 76px; padding: 10px 12px; resize: vertical; }
+
+    /* Command Palette */
+    .cmd-palette {
+      width: calc(100% - 20px);
+      max-width: 520px;
+      border-radius: var(--radius-xl);
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-pop);
+      overflow: hidden;
+      align-self: flex-start;
+      margin-top: 8vh;
+      max-height: 82dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    .cmd-input-row { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+    .cmd-input-row input { flex: 1; min-width: 0; border: none; background: transparent; color: var(--text); font-family: inherit; font-size: 15px; outline: none; }
+    .cmd-results { overflow-y: auto; padding: 8px; }
+    .cmd-item {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 12px; border-radius: 10px; border: none; background: transparent;
+      color: var(--text); font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; text-align: left;
+    }
+    .cmd-item:hover { background: var(--accent-soft); color: var(--accent); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translate(-50%, 16px);
+      z-index: 1500;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--accent-border);
+      box-shadow: var(--shadow-pop);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: calc(100% - 24px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 220ms ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* ============================================================
+       RESPONSIVE BREAKPOINTS
+       ============================================================ */
+    /* Tablet & below (< 1024px): off-canvas sidebar completely out of layout width */
+    @media (max-width: 1023px) {
+      .sidebar {
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: min(272px, 82vw) !important;
+        border-radius: 0 var(--radius-xl) var(--radius-xl) 0;
+        transform: translateX(-100%);
+        visibility: hidden;
+        pointer-events: none;
+        padding-top: calc(16px + env(safe-area-inset-top));
+        padding-bottom: calc(16px + env(safe-area-inset-bottom));
+      }
+      .sidebar.mobile-open {
+        transform: translateX(0);
+        visibility: visible;
+        pointer-events: auto;
+      }
+      .sidebar.collapsed .brand-text,
+      .sidebar.collapsed .nav-section-title,
+      .sidebar.collapsed .nav-label,
+      .sidebar.collapsed .nav-badge,
+      .sidebar.collapsed .workspace-pill-text,
+      .sidebar.collapsed .profile-info { display: initial; }
+      .sidebar.collapsed .brand-text { display: flex; flex-direction: column; }
+      .sidebar.collapsed .sidebar-expand-strip,
+      .sidebar-rail-btn { display: none !important; }
+      .mobile-close-btn { display: grid; }
+      .sidebar.collapsed .nav-item { justify-content: flex-start; padding: 10px 12px; }
+      .sidebar.collapsed .sidebar-header { justify-content: space-between; padding-inline: 4px; }
+      .sidebar.collapsed .nav-item::after { display: none; }
+
+      .main-wrap,
+      .sidebar.collapsed ~ .main-wrap {
+        margin-left: 0 !important;
+        padding-right: 0 !important;
+        width: 100%;
+      }
+      .main-content {
+        padding: 0 12px;
+      }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .machine-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .col-span-7, .col-span-5, .col-span-6 { grid-column: span 12; }
+      .settings-grid { grid-template-columns: 1fr; }
+      .scroll-hint { display: block; }
+    }
+
+    /* Mobile (<= 768px): flush topbar & disable heavy card backdrop-filter for GAS Android paint fix */
+    @media (max-width: 768px) {
+      .topbar {
+        top: 0;
+        margin: 0 0 12px 0;
+        border-radius: 0;
+        border-left: 0;
+        border-right: 0;
+        border-top: 0;
+        border-bottom: 1px solid var(--border);
+        padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
+        gap: 8px;
+      }
+      .card, .kpi-card {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: var(--bg-elevated);
+      }
+      .page-sub-hint { display: none; }
+      .cmd-text, .cmd-kbd { display: none; }
+      .cmd-trigger { width: 38px; padding: 0; justify-content: center; }
+      .live-clock-pill { display: none; }
+    }
+
+    /* Narrow Mobile (<= 640px): compact 2x2 KPI bento, status row above H1, 4-col shift grid, scrollable chips */
+    @media (max-width: 640px) {
+      #kioskToggleBtn { display: none; }
+      .mobile-status-row { display: flex; }
+      .desktop-live-slot { display: none; }
+
+      .hero-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .hero-greeting h1 { font-size: clamp(1.25rem, 5.2vw, 1.55rem); }
+      .hero-greeting p { font-size: 0.82rem; }
+
+      .controls-cluster { width: 100%; }
+      #shiftSelector {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 4px;
+        width: 100%;
+      }
+      #shiftSelector .seg-btn {
+        padding: 7px 4px;
+        font-size: 11.5px;
+      }
+      .label-full { display: none; }
+      .label-short { display: inline; }
+
+      .copilot-strip { flex-direction: column; align-items: stretch; gap: 8px; }
+      .copilot-form { flex: 1 1 auto; width: 100%; padding: 4px 4px 4px 12px; }
+      .copilot-input { font-size: 16px; } /* Mencegah auto-zoom iOS */
+      .ai-send-btn { padding: 8px 13px; font-size: 0.82rem; }
+      .ai-chips-row {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+      }
+      .ai-chips-row::-webkit-scrollbar { display: none; }
+
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .kpi-card {
+        padding: 12px;
+        border-radius: 16px;
+      }
+      .kpi-label { font-size: 11.5px; margin-bottom: 4px; }
+      .kpi-value { font-size: clamp(1.25rem, 5.2vw, 1.55rem); margin-bottom: 6px; }
+      .kpi-sub { font-size: 10.5px; }
+      .progress-track { height: 5px; }
+
+      .wo-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .card { padding: 14px; border-radius: 16px; }
+      .chart-box { height: 210px; }
+      .chart-box-sm { height: 195px; }
+      .compact-machine-list { grid-template-columns: 1fr; }
+
+      .form-control, .search-input, .cmd-input-row input { font-size: 16px; }
+      .search-wrap { max-width: 100%; }
+    }
+
+    @media (max-width: 399px) {
+      .machine-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Backdrop Mobile Drawer -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar" aria-label="Navigasi AetherMES">
+      <div class="sidebar-header">
+        <button class="brand" id="sidebarBrandBtn" title="AetherMES • Klik untuk buka sidebar saat diciutkan">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">AetherMES</span>
+            <span class="brand-tag">Smart Factory 2026</span>
+          </div>
+        </button>
+
+        <button class="sidebar-rail-btn" id="sidebarCollapseBtn" title="Ciutkan Sidebar (Ctrl+B)" aria-label="Ciutkan Sidebar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+
+        <button class="mobile-close-btn" id="mobileCloseBtn" title="Tutup Menu" aria-label="Tutup Menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-expand-strip">
+        <button class="expand-circle-btn" id="sidebarExpandBtn" title="Buka Sidebar (Ctrl+B)" aria-label="Buka Sidebar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <div class="nav-section-title">Operasional Pabrik</div>
+      <nav class="nav-list">
+        <button class="nav-item active" data-page="ringkasan" data-tooltip="Ringkasan Produksi">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1.5"/><rect width="7" height="5" x="14" y="3" rx="1.5"/><rect width="7" height="9" x="14" y="12" rx="1.5"/><rect width="7" height="5" x="3" y="16" rx="1.5"/></svg>
+          <span class="nav-label">Ringkasan Produksi</span>
+        </button>
+
+        <button class="nav-item" data-page="analitik" data-tooltip="Analitik & OEE">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 5-6"/></svg>
+          <span class="nav-label">Analitik & OEE</span>
+        </button>
+
+        <button class="nav-item" data-page="mesin" data-tooltip="Status Mesin & Floor Map">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></svg>
+          <span class="nav-label">Status Mesin</span>
+          <span class="nav-badge" id="navAlertBadge">1</span>
+        </button>
+
+        <button class="nav-item" data-page="workorder" data-tooltip="Work Order & Jadwal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></svg>
+          <span class="nav-label">Work Order</span>
+        </button>
+
+        <div class="nav-section-title" style="margin-top:10px;">Sistem</div>
+
+        <button class="nav-item" data-page="pengaturan" data-tooltip="Laporan & Pengaturan">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="nav-label">Laporan & Pengaturan</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="workspace-pill">
+          <span class="pulse-dot"></span>
+          <span class="workspace-pill-text" id="sidebarEnvLabel">Plant Bekasi • 4 Line</span>
+        </div>
+        <div class="profile-card" onclick="navigateTo('pengaturan')">
+          <div class="avatar-circle">BP</div>
+          <div class="profile-info">
+            <span class="profile-name">Bima Pratama</span>
+            <span class="profile-role">Plant Manager</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN WRAPPER -->
+    <div class="main-wrap">
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button
+            class="permanent-sidebar-toggle"
+            id="topbarSidebarToggle"
+            aria-label="Ciutkan Sidebar"
+            aria-expanded="true"
+            title="Ciutkan Sidebar • Ctrl+B"
+          >
+            <svg id="topbarToggleIcon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="18" x="3" y="3" rx="2"/>
+              <path d="M9 3v18"/>
+              <path d="m16 15-3-3 3-3"/>
+            </svg>
+          </button>
+          <div class="page-title-wrap">
+            <span class="page-title-text" id="pageTitleTop">Ringkasan Produksi</span>
+            <span class="page-sub-hint">Ctrl+B buka/tutup menu • Ctrl+K perintah</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="live-clock-pill">
+            <span class="pulse-dot"></span>
+            <span id="liveClockWib">--:--:-- WIB</span>
+          </div>
+
+          <button class="cmd-trigger" id="cmdTrigger" aria-label="Buka Command Palette" title="Command Palette (Ctrl+K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span class="cmd-text">Perintah...</span>
+            <span class="cmd-kbd">⌘K</span>
+          </button>
+
+          <button class="icon-btn" id="kioskToggleBtn" title="Mode Layar TV / Kiosk" aria-label="Mode Layar TV">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="15" x="2" y="7" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>
+          </button>
+
+          <button class="icon-btn" id="themeToggleBtn" title="Ganti Tema Gelap/Terang" aria-label="Ganti Tema">
+            <svg id="themeIconSun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"/></svg>
+            <svg id="themeIconMoon" style="display:none;" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <!-- ================= PAGE 1: RINGKASAN PRODUKSI ================= -->
+        <section class="page-view active" id="page-ringkasan">
+          <!-- Compact status row ONLY on mobile above H1 -->
+          <div class="mobile-status-row">
+            <button class="live-toggle-btn" id="liveToggleBtnMobile">
+              <span class="pulse-dot"></span>
+              <span id="liveToggleTextMobile">Live 5s</span>
+            </button>
+            <span class="mobile-clock-compact" id="mobileClockWib">--:-- WIB</span>
+          </div>
+
+          <div class="hero-bar">
+            <div class="hero-greeting">
+              <h1>Pusat Kontrol Lantai Produksi</h1>
+              <p>Pemantauan real-time output, OEE matematis (A×P×Q), downtime, dan reject rate.</p>
+            </div>
+            <div class="controls-cluster">
+              <div class="segmented" id="shiftSelector" role="tablist" aria-label="Filter Shift">
+                <button class="seg-btn active" data-shift="ALL">
+                  <span class="label-full">Semua Shift</span><span class="label-short">Semua</span>
+                </button>
+                <button class="seg-btn" data-shift="Shift 1">
+                  <span class="label-full">Shift 1 Pagi</span><span class="label-short">Shift 1</span>
+                </button>
+                <button class="seg-btn" data-shift="Shift 2">
+                  <span class="label-full">Shift 2 Sore</span><span class="label-short">Shift 2</span>
+                </button>
+                <button class="seg-btn" data-shift="Shift 3">
+                  <span class="label-full">Shift 3 Malam</span><span class="label-short">Shift 3</span>
+                </button>
+              </div>
+              <div class="desktop-live-slot">
+                <button class="live-toggle-btn" id="liveToggleBtnDesktop">
+                  <span class="pulse-dot"></span>
+                  <span id="liveToggleTextDesktop">Live 5s</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI Copilot Bar & Quick Chips -->
+          <div class="copilot-strip">
+            <form class="copilot-form" id="aiCopilotForm">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="color:var(--accent);flex-shrink:0;"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/></svg>
+              <input type="text" class="copilot-input" id="aiInput" placeholder="Tanya AI Copilot... (cth: Mesin mana paling berisiko?)" />
+              <button type="submit" class="ai-send-btn">Analisis</button>
+            </form>
+            <div class="ai-chips-row">
+              <button class="ai-chip" type="button" data-prompt="Mesin mana paling berisiko?">✦ Mesin berisiko</button>
+              <button class="ai-chip" type="button" data-prompt="Ringkas bottleneck shift ini">✦ Bottleneck shift</button>
+              <button class="ai-chip" type="button" data-prompt="Rekomendasi tekan reject">✦ Tekan reject</button>
+            </div>
+          </div>
+          <div class="ai-response-box" id="aiResponseBox">
+            <span style="color:var(--accent);font-weight:800;flex-shrink:0;">✦</span>
+            <div id="aiResponseText" style="flex:1;min-width:0;"></div>
+            <button type="button" onclick="document.getElementById('aiResponseBox').classList.remove('show')" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:18px;line-height:1;">&times;</button>
+          </div>
+
+          <!-- 2x2 Mobile / 4-col Desktop KPI Bento Grid -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Total Output</div>
+              <div class="kpi-value mono" id="kpiOutputActual">0</div>
+              <div class="progress-track" style="margin-bottom:6px;"><div class="progress-fill" id="kpiOutputBar" style="width:0%"></div></div>
+              <div class="kpi-sub mono">Target: <span id="kpiOutputTarget">0</span> (<span id="kpiOutputPct">0%</span>)</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-label">OEE Keseluruhan</div>
+              <div class="kpi-value mono" id="kpiOeeVal" style="color:var(--emerald);">0%</div>
+              <div class="kpi-sub mono" id="kpiApqText">A 0% • P 0% • Q 0%</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-label">Total Downtime</div>
+              <div class="kpi-value mono"><span id="kpiDowntimeMin">0</span> <span style="font-size:0.72em;color:var(--text-muted);font-weight:600;">mnt</span></div>
+              <div class="kpi-sub"><strong id="kpiDowntimeCount" class="mono">0</strong> kejadian • <span id="kpiTopCause">-</span></div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-label">Reject Rate</div>
+              <div class="kpi-value mono" id="kpiRejectRate">0%</div>
+              <div class="kpi-sub"><span id="kpiRejectUnits" class="mono">0</span> cacat • <span id="kpiRejectStatus">Aman</span></div>
+            </div>
+          </div>
+
+          <!-- Charts & Operational Panels -->
+          <div class="bento-grid">
+            <div class="card col-span-7">
+              <div class="card-header">
+                <div style="min-width:0;">
+                  <h2 class="card-title">Output Per Jam (Aktual vs Target)</h2>
+                  <p class="card-subtitle">Total unit per interval waktu</p>
+                </div>
+                <div class="segmented" id="lineChartFilter">
+                  <button class="seg-btn active" data-line="Semua">Semua</button>
+                  <button class="seg-btn" data-line="Line A">A</button>
+                  <button class="seg-btn" data-line="Line B">B</button>
+                  <button class="seg-btn" data-line="Line C">C</button>
+                  <button class="seg-btn" data-line="Line D">D</button>
+                </div>
+              </div>
+              <div class="chart-box" id="hourlyChartBox"><canvas id="hourlyOutputChart"></canvas></div>
+            </div>
+
+            <div class="card col-span-5">
+              <div class="card-header">
+                <div style="min-width:0;">
+                  <h2 class="card-title">Pareto Downtime</h2>
+                  <p class="card-subtitle">Durasi (menit) & kumulatif (%)</p>
+                </div>
+              </div>
+              <div class="chart-box" id="paretoChartBox"><canvas id="paretoChart"></canvas></div>
+            </div>
+
+            <div class="card col-span-6">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Status Mesin Ringkas</h2>
+                  <p class="card-subtitle"><span id="kpiActiveMachines">0</span>/8 beroperasi normal</p>
+                </div>
+                <button class="btn-ghost" type="button" onclick="navigateTo('mesin')">Floor Map →</button>
+              </div>
+              <div class="compact-machine-list" id="compactMachineList"></div>
+            </div>
+
+            <div class="card col-span-6">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title" style="display:flex;align-items:center;gap:8px;"><span class="pulse-dot"></span> Peringatan Real-Time</h2>
+                  <p class="card-subtitle">Log suhu, status & downtime terbaru</p>
+                </div>
+                <button class="btn-danger" type="button" onclick="openDowntimeModal()">+ Downtime</button>
+              </div>
+              <div class="feed-list" id="liveAlertFeed"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= PAGE 2: ANALITIK & OEE ================= -->
+        <section class="page-view" id="page-analitik">
+          <div class="hero-bar">
+            <div class="hero-greeting">
+              <h1>Analitik & OEE</h1>
+              <p>Breakdown A/P/Q per line, tren 7 hari, distribusi reject, dan heatmap efisiensi.</p>
+            </div>
+          </div>
+
+          <div class="bento-grid">
+            <div class="card col-span-7">
+              <div class="card-header"><div><h2 class="card-title">OEE per Line (A / P / Q)</h2><p class="card-subtitle">Line A, Line B, Line C, dan Line D</p></div></div>
+              <div class="chart-box"><canvas id="oeeLineChart"></canvas></div>
+            </div>
+
+            <div class="card col-span-5">
+              <div class="card-header"><div><h2 class="card-title">Distribusi Penyebab Reject</h2><p class="card-subtitle">Temuan QC per kategori cacat</p></div></div>
+              <div class="chart-box"><canvas id="rejectDoughnutChart"></canvas></div>
+            </div>
+
+            <div class="card col-span-12">
+              <div class="card-header"><div><h2 class="card-title">Tren 7 Hari (Output & OEE)</h2><p class="card-subtitle">Volume harian dibanding skor efisiensi OEE</p></div></div>
+              <div class="chart-box-sm"><canvas id="oeeTrendChart"></canvas></div>
+            </div>
+
+            <div class="card col-span-12">
+              <div class="card-header"><div><h2 class="card-title">Heatmap Efisiensi (Jam × Line)</h2><p class="card-subtitle">Persentase pencapaian target per slot jam</p></div></div>
+              <div class="scroll-hint">Geser ke samping →</div>
+              <div class="heatmap-wrap" id="efficiencyHeatmap"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= PAGE 3: STATUS MESIN & FLOOR MAP ================= -->
+        <section class="page-view" id="page-mesin">
+          <div class="hero-bar">
+            <div class="hero-greeting">
+              <h1>Status Mesin & Floor Map</h1>
+              <p>Pantau MC-01 s/d MC-08, suhu, cycle time, dan ubah status mesin langsung.</p>
+            </div>
+            <div class="controls-cluster">
+              <div class="segmented" id="machineViewToggle">
+                <button class="seg-btn active" data-view="grid">Grid</button>
+                <button class="seg-btn" data-view="table">Tabel</button>
+              </div>
+              <button class="btn-danger" type="button" onclick="openDowntimeModal()">+ Laporkan Downtime</button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="search-wrap">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="text" class="search-input" id="machineSearchInput" placeholder="Cari ID, nama mesin, operator..." />
+            </div>
+            <div class="filter-pills" id="machineStatusFilters">
+              <button class="filter-pill active" data-status="Semua">Semua</button>
+              <button class="filter-pill" data-status="RUNNING">Running</button>
+              <button class="filter-pill" data-status="IDLE">Idle</button>
+              <button class="filter-pill" data-status="DOWN">Down</button>
+              <button class="filter-pill" data-status="MAINTENANCE">Maint.</button>
+            </div>
+          </div>
+
+          <div id="machineGridView" class="machine-grid"></div>
+          <div id="machineTableView" class="card" style="display:none;">
+            <div class="scroll-hint">Geser ke samping →</div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Nama & Line</th>
+                    <th>Status</th>
+                    <th>Suhu</th>
+                    <th>Cycle</th>
+                    <th>Output</th>
+                    <th>OEE</th>
+                    <th>Operator</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="machineTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= PAGE 4: WORK ORDER & JADWAL ================= -->
+        <section class="page-view" id="page-workorder">
+          <div class="hero-bar">
+            <div class="hero-greeting">
+              <h1>Work Order & Jadwal</h1>
+              <p>Filter, sortir, pantau progres produksi, dan ekspor ke CSV.</p>
+            </div>
+            <div class="controls-cluster">
+              <button class="btn-ghost" type="button" onclick="exportCsv('workorder')">Export CSV</button>
+              <button class="btn-primary" type="button" onclick="openAddWoModal()">+ Tambah Work Order</button>
+            </div>
+          </div>
+
+          <div class="wo-summary-grid">
+            <div class="kpi-card"><div class="kpi-label">Berjalan</div><div class="kpi-value mono" style="color:var(--emerald);" id="woSumRun">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Selesai</div><div class="kpi-value mono" style="color:var(--sky);" id="woSumDone">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Terjadwal</div><div class="kpi-value mono" style="color:var(--amber);" id="woSumWait">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Hold / Delay</div><div class="kpi-value mono" style="color:var(--rose);" id="woSumHold">0</div></div>
+          </div>
+
+          <div class="card">
+            <div class="toolbar">
+              <div class="search-wrap">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="text" class="search-input" id="woSearchInput" placeholder="Cari ID WO, produk, line..." />
+              </div>
+              <div class="filter-pills" id="woStatusFilters">
+                <button class="filter-pill active" data-status="Semua">Semua</button>
+                <button class="filter-pill" data-status="IN PROGRESS">Berjalan</button>
+                <button class="filter-pill" data-status="COMPLETED">Selesai</button>
+                <button class="filter-pill" data-status="PLANNED">Terjadwal</button>
+                <button class="filter-pill" data-status="HOLD">Hold</button>
+              </div>
+            </div>
+
+            <div class="scroll-hint">Geser ke samping →</div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="sortable" data-sort="woNumber">ID WO ↕</th>
+                    <th>Produk / SKU</th>
+                    <th>Line / Mesin</th>
+                    <th class="sortable" data-sort="progress">Progres ↕</th>
+                    <th class="sortable" data-sort="targetQty">Target ↕</th>
+                    <th class="sortable" data-sort="dueDate">Tenggat ↕</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="woTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= PAGE 5: LAPORAN & PENGATURAN ================= -->
+        <section class="page-view" id="page-pengaturan">
+          <div class="hero-bar">
+            <div class="hero-greeting">
+              <h1>Laporan & Pengaturan</h1>
+              <p>Tema, aksen warna, ambang batas peringatan, mode TV, dan ekspor CSV.</p>
+            </div>
+          </div>
+
+          <div class="settings-grid">
+            <div class="card">
+              <h2 class="card-title">Tampilan & Tema</h2>
+              <p class="card-subtitle">Berlaku seketika dan tersimpan aman di browser.</p>
+              <div class="accent-options">
+                <button type="button" class="accent-swatch active" data-accent-pick="indigo"><span class="swatch-dot" style="background:#6366f1;"></span>Indigo</button>
+                <button type="button" class="accent-swatch" data-accent-pick="emerald"><span class="swatch-dot" style="background:#10b981;"></span>Emerald</button>
+                <button type="button" class="accent-swatch" data-accent-pick="amber"><span class="swatch-dot" style="background:#f59e0b;"></span>Amber</button>
+                <button type="button" class="accent-swatch" data-accent-pick="sky"><span class="swatch-dot" style="background:#0ea5e9;"></span>Sky</button>
+              </div>
+              <div class="toggle-row" style="margin-top:12px;">
+                <div><strong>Obsidian Dark Mode</strong><div style="font-size:12px;color:var(--text-muted);">Matikan untuk Crisp Light Mode</div></div>
+                <label class="switch"><input type="checkbox" id="settingsDarkToggle" checked /><span class="slider"></span></label>
+              </div>
+              <div class="toggle-row">
+                <div><strong>Ciutkan Sidebar (Desktop)</strong><div style="font-size:12px;color:var(--text-muted);">Mode rail ikon ramping (Ctrl+B)</div></div>
+                <label class="switch"><input type="checkbox" id="settingsSidebarToggle" /><span class="slider"></span></label>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
+                <button type="button" class="btn-ghost" onclick="toggleKioskMode()">Mode Layar TV / Kiosk</button>
+                <button type="button" class="btn-danger" id="resetPrefsBtn">Reset Data Simulasi</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title">Ambang Batas & Interval Update</h2>
+              <p class="card-subtitle">Tersimpan ke Google Sheets saat berjalan di GAS.</p>
+              <div class="form-group" style="margin-top:12px;">
+                <div style="display:flex;justify-content:space-between;font-size:12.5px;"><span>Suhu Warning (°C)</span><strong class="mono" id="lblThreshWarn">72°C</strong></div>
+                <input type="range" class="range-slider" id="threshTempWarn" min="55" max="90" value="72" />
+              </div>
+              <div class="form-group">
+                <div style="display:flex;justify-content:space-between;font-size:12.5px;"><span>Suhu Critical (°C)</span><strong class="mono" id="lblThreshCrit">82°C</strong></div>
+                <input type="range" class="range-slider" id="threshTempCrit" min="65" max="105" value="82" />
+              </div>
+              <div class="form-group">
+                <div style="display:flex;justify-content:space-between;font-size:12.5px;"><span>Target Minimum OEE (%)</span><strong class="mono" id="lblThreshOee">85%</strong></div>
+                <input type="range" class="range-slider" id="threshOee" min="65" max="95" value="85" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Interval Simulasi Live (Mode Lokal)</label>
+                <select class="form-control" id="refreshIntervalSelect">
+                  <option value="2000">2 detik</option>
+                  <option value="5000" selected>5 detik (Default)</option>
+                  <option value="10000">10 detik</option>
+                  <option value="0">Nonaktif (Jeda)</option>
+                </select>
+              </div>
+              <button type="button" class="btn-primary" id="saveSettingsBtn" style="width:100%;">Simpan Pengaturan</button>
+            </div>
+
+            <div class="card" style="grid-column: 1 / -1;">
+              <h2 class="card-title" style="margin-bottom:4px;">Export Laporan CSV (UTF-8)</h2>
+              <p class="card-subtitle" style="margin-bottom:12px;">Siap dibuka langsung di Microsoft Excel atau Google Sheets.</p>
+              <div style="display:flex;flex-wrap:wrap;gap:9px;">
+                <button type="button" class="btn-primary" onclick="exportCsv('workorder')">Unduh Work Order</button>
+                <button type="button" class="btn-ghost" onclick="exportCsv('downtime')">Unduh Log Downtime</button>
+                <button type="button" class="btn-ghost" onclick="exportCsv('mesin')">Unduh Status Mesin</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Kiosk Exit Badge -->
+  <button type="button" class="kiosk-exit-badge" id="kioskExitBtn">Keluar Mode TV (Esc)</button>
+
+  <!-- Command Palette (Ctrl/Cmd + K) -->
+  <div class="modal-backdrop" id="cmdBackdrop">
+    <div class="cmd-palette">
+      <div class="cmd-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted);flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="cmdSearchInput" placeholder="Ketik perintah atau halaman..." autocomplete="off" />
+        <span class="cmd-kbd">ESC</span>
+      </div>
+      <div class="cmd-results" id="cmdResults"></div>
+    </div>
+  </div>
+
+  <!-- Modal Laporkan Downtime -->
+  <div class="modal-backdrop" id="downtimeModalBackdrop">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 style="font-size:16px;font-weight:800;margin:0;">Laporkan Downtime Mesin</h3>
+        <button type="button" class="icon-btn" onclick="closeDowntimeModal()" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="downtimeForm">
+        <div class="form-group">
+          <label class="form-label">Pilih Mesin</label>
+          <select class="form-control" id="dtMachineSelect" required></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Kategori Penyebab</label>
+          <select class="form-control" id="dtCategorySelect" required>
+            <option value="Changeover">Changeover / Setup</option>
+            <option value="Kerusakan Mekanis">Kerusakan Mekanis</option>
+            <option value="Material Kosong">Material Kosong</option>
+            <option value="Overheat / Sensor">Overheat / Sensor</option>
+            <option value="Kalibrasi QC">Kalibrasi QC</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Estimasi Durasi (Menit)</label>
+          <input type="number" class="form-control mono" id="dtMinutesInput" min="1" max="480" value="20" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Catatan Operator</label>
+          <textarea class="form-control" id="dtNotesInput" placeholder="Jelaskan kendala..." required></textarea>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn-ghost" onclick="closeDowntimeModal()">Batal</button>
+          <button type="submit" class="btn-danger" style="background:var(--rose);color:#fff;">Simpan Downtime</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Tambah Work Order -->
+  <div class="modal-backdrop" id="addWoModalBackdrop">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 style="font-size:16px;font-weight:800;margin:0;">+ Tambah Work Order</h3>
+        <button type="button" class="icon-btn" onclick="closeAddWoModal()" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="addWoForm">
+        <div class="form-group">
+          <label class="form-label">Nama Produk / SKU</label>
+          <input type="text" class="form-control" id="woProductInput" placeholder="cth: Gear Housing G-22" required />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="form-group">
+            <label class="form-label">Mesin</label>
+            <select class="form-control" id="woMachineInput" required></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Target Qty</label>
+            <input type="number" class="form-control mono" id="woTargetInput" min="10" value="1200" required />
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="form-group">
+            <label class="form-label">Tenggat</label>
+            <input type="date" class="form-control mono" id="woDueInput" value="2026-12-28" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status Awal</label>
+            <select class="form-control" id="woStatusInput">
+              <option value="PLANNED">Terjadwal</option>
+              <option value="IN PROGRESS">Berjalan</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn-ghost" onclick="closeAddWoModal()">Batal</button>
+          <button type="submit" class="btn-primary">Simpan Work Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toastBox"><span style="color:var(--emerald);">●</span><span id="toastText"></span></div>
+
+  <script>
+    /* ============================================================
+       ENVIRONMENT DETECTION & SAFE STORAGE (GAS SANDBOX SAFE)
+       ============================================================ */
+    const IS_GAS = typeof google !== 'undefined' && !!(google.script && google.script.run);
+    const STORAGE_KEY = 'aethermes_mobile_prefs_v3';
+
+    function safeGetStorage(key, fallback = null) {
+      try {
+        const v = localStorage.getItem(key);
+        return v !== null ? v : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+    function safeSetStorage(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) {}
+    }
+
+    /* ============================================================
+       DEFAULT MOCK STATE (Matches Code.gs Schema)
+       ============================================================ */
+    const DEFAULT_MACHINES = [
+      { id: 'MC-01', name: 'CNC Milling A1', line: 'Line A', status: 'RUNNING', operator: 'Budi', temp: 58, cycleTime: 12.4, targetPerHour: 240, outputShift: 820, rejectShift: 9, availability: 95, performance: 93, quality: 98.9 },
+      { id: 'MC-02', name: 'CNC Lathe A2', line: 'Line A', status: 'RUNNING', operator: 'Siti', temp: 61, cycleTime: 14.1, targetPerHour: 220, outputShift: 690, rejectShift: 8, availability: 93, performance: 91, quality: 98.8 },
+      { id: 'MC-03', name: 'Stamping Press B1', line: 'Line B', status: 'DOWN', operator: 'Andi', temp: 84, cycleTime: 0, targetPerHour: 300, outputShift: 520, rejectShift: 14, availability: 74, performance: 85, quality: 97.3 },
+      { id: 'MC-04', name: 'Injection Mold B2', line: 'Line B', status: 'RUNNING', operator: 'Dina', temp: 69, cycleTime: 18.5, targetPerHour: 180, outputShift: 610, rejectShift: 7, availability: 91, performance: 94, quality: 98.9 },
+      { id: 'MC-05', name: 'Welding Robot C1', line: 'Line C', status: 'IDLE', operator: 'Riko', temp: 47, cycleTime: 0, targetPerHour: 200, outputShift: 440, rejectShift: 5, availability: 86, performance: 88, quality: 98.8 },
+      { id: 'MC-06', name: 'Assembly Cell C2', line: 'Line C', status: 'RUNNING', operator: 'Tono', temp: 52, cycleTime: 9.8, targetPerHour: 320, outputShift: 890, rejectShift: 10, availability: 96, performance: 95, quality: 98.9 },
+      { id: 'MC-07', name: 'Laser Cutter D1', line: 'Line D', status: 'RUNNING', operator: 'Lina', temp: 64, cycleTime: 15.2, targetPerHour: 210, outputShift: 685, rejectShift: 6, availability: 94, performance: 92, quality: 99.1 },
+      { id: 'MC-08', name: 'Auto Packaging D2', line: 'Line D', status: 'MAINTENANCE', operator: 'Agus', temp: 39, cycleTime: 0, targetPerHour: 350, outputShift: 584, rejectShift: 4, availability: 80, performance: 90, quality: 99.3 }
+    ];
+
+    const DEFAULT_WORK_ORDERS = [
+      { woNumber: 'WO-2026-001', product: 'Bracket Chassis X2', line: 'Line A', machineId: 'MC-01', shift: 'Shift 1', targetQty: 2000, actualQty: 1420, rejectQty: 18, status: 'IN PROGRESS', dueDate: '2026-12-27' },
+      { woNumber: 'WO-2026-002', product: 'Shaft Gear M8', line: 'Line A', machineId: 'MC-02', shift: 'Shift 1', targetQty: 1800, actualQty: 1310, rejectQty: 15, status: 'IN PROGRESS', dueDate: '2026-12-27' },
+      { woNumber: 'WO-2026-003', product: 'Housing Cover P4', line: 'Line B', machineId: 'MC-03', shift: 'Shift 2', targetQty: 1500, actualQty: 980, rejectQty: 24, status: 'HOLD', dueDate: '2026-12-27' },
+      { woNumber: 'WO-2026-004', product: 'Panel Switch V1', line: 'Line B', machineId: 'MC-04', shift: 'Shift 1', targetQty: 1200, actualQty: 1200, rejectQty: 11, status: 'COMPLETED', dueDate: '2026-12-26' },
+      { woNumber: 'WO-2026-005', product: 'Flange Mount 40mm', line: 'Line C', machineId: 'MC-06', shift: 'Shift 3', targetQty: 1400, actualQty: 0, rejectQty: 0, status: 'PLANNED', dueDate: '2026-12-28' }
+    ];
+
+    const DEFAULT_DOWNTIMES = [
+      { id: 'DT-001', timestamp: '2026-12-26 23:40', shift: 'Shift 3', machineId: 'MC-03', line: 'Line B', category: 'Kerusakan Mekanis', durationMin: 24, operator: 'Andi', notes: 'Tekanan hidrolik turun saat siklus cepat.', status: 'OPEN' },
+      { id: 'DT-002', timestamp: '2026-12-26 21:15', shift: 'Shift 2', machineId: 'MC-04', line: 'Line B', category: 'Changeover', durationMin: 32, operator: 'Dina', notes: 'Ganti mold batch Cover Motor ABS.', status: 'CLOSED' },
+      { id: 'DT-003', timestamp: '2026-12-26 17:50', shift: 'Shift 2', machineId: 'MC-02', line: 'Line A', category: 'Material Kosong', durationMin: 14, operator: 'Siti', notes: 'Menunggu suplai coil baja 2mm.', status: 'CLOSED' },
+      { id: 'DT-004', timestamp: '2026-12-26 11:20', shift: 'Shift 1', machineId: 'MC-06', line: 'Line C', category: 'Overheat / Sensor', durationMin: 9, operator: 'Tono', notes: 'Sensor suhu kalibrasi ulang.', status: 'CLOSED' }
+    ];
+
+    const HOURS_LABEL = ['06:00', '08:00', '10:00', '12:00', '14:00', '16:00', '18:00', '20:00'];
+    const HOURLY_BASE = {
+      'Line A': { actual: [148, 152, 145, 132, 154, 150, 147, 151], target: 150 },
+      'Line B': { actual: [112, 108, 78, 109, 114, 117, 94, 105], target: 120 },
+      'Line C': { actual: [182, 185, 179, 169, 188, 184, 180, 186], target: 185 },
+      'Line D': { actual: [215, 220, 210, 198, 222, 218, 213, 219], target: 220 }
+    };
+
+    let state = {
+      machines: JSON.parse(JSON.stringify(DEFAULT_MACHINES)),
+      workOrders: JSON.parse(JSON.stringify(DEFAULT_WORK_ORDERS)),
+      downtimes: JSON.parse(JSON.stringify(DEFAULT_DOWNTIMES)),
+      hourlyOutput: [],
+      alerts: [
+        { title: 'MC-03 berhenti (DOWN) — Suhu 84°C', sub: 'Line B • Kerusakan Mekanis', time: '2 mnt lalu', color: 'var(--rose)' },
+        { title: 'MC-05 status Idle (Menunggu material)', sub: 'Line C • Welding Robot C1', time: '14 mnt lalu', color: 'var(--sky)' },
+        { title: 'WO-2026-004 selesai 100%', sub: 'Line B • Panel Switch V1', time: '28 mnt lalu', color: 'var(--emerald)' }
+      ],
+      settings: { oeeTarget: 85, tempWarning: 72, tempCritical: 82, refreshIntervalSec: 20 }
+    };
+
+    let currentShift = 'ALL';
+    let chartLineFilter = 'Semua';
+    let liveIntervalMs = IS_GAS ? 20000 : 5000;
+    let liveTimer = null;
+    let isSyncing = false;
+    let sidebarCollapsed = false;
+    let machineFilterStatus = 'Semua';
+    let woFilterStatus = 'Semua';
+    let woSort = { key: 'woNumber', dir: 'desc' };
+    let charts = { hourly: null, pareto: null, oeeLine: null, reject: null, oeeTrend: null };
+
+    const SHIFT_MULT = { 'ALL': 1.0, 'Shift 1': 0.36, 'Shift 2': 0.35, 'Shift 3': 0.29 };
+    const fmtNum = (n) => Math.round(Number(n) || 0).toLocaleString('id-ID');
+    const getCssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+    const isMobile = () => window.innerWidth < 1024;
+    const isNarrow = () => window.innerWidth <= 640;
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastText').textContent = msg;
+      box.classList.add('show');
+      clearTimeout(box._t);
+      box._t = setTimeout(() => box.classList.remove('show'), 2600);
+    }
+
+    function syncRootBg() {
+      const bg = getCssVar('--bg') || '#07090e';
+      document.documentElement.style.backgroundColor = bg;
+      document.body.style.backgroundColor = bg;
+    }
+
+    function updateResponsivePlaceholder() {
+      const aiInput = document.getElementById('aiInput');
+      if (!aiInput) return;
+      aiInput.placeholder = isNarrow()
+        ? 'Tanya AI Copilot...'
+        : 'Tanya AI Copilot... (cth: Mesin mana paling berisiko?)';
+    }
+
+    /* ============================================================
+       PREFERENCES LOAD / SAVE
+       ============================================================ */
+    function savePrefs() {
+      safeSetStorage(STORAGE_KEY, JSON.stringify({
+        theme: document.documentElement.getAttribute('data-theme'),
+        accent: document.documentElement.getAttribute('data-accent'),
+        sidebarCollapsed
+      }));
+    }
+
+    function loadPrefs() {
+      const raw = safeGetStorage(STORAGE_KEY);
+      if (!raw) return;
+      try {
+        const p = JSON.parse(raw);
+        if (p.theme) document.documentElement.setAttribute('data-theme', p.theme);
+        if (p.accent) document.documentElement.setAttribute('data-accent', p.accent);
+        if (typeof p.sidebarCollapsed === 'boolean') sidebarCollapsed = p.sidebarCollapsed;
+      } catch (e) {}
+    }
+
+    /* ============================================================
+       GOOGLE APPS SCRIPT BRIDGE (Code.gs)
+       ============================================================ */
+    function syncFromServer(shift = currentShift, manual = false) {
+      if (!IS_GAS || isSyncing) return;
+      isSyncing = true;
+      updateLiveButtons();
+      google.script.run
+        .withSuccessHandler(res => {
+          isSyncing = false;
+          if (res && typeof res === 'object') {
+            if (Array.isArray(res.machines) && res.machines.length) state.machines = res.machines;
+            if (Array.isArray(res.workOrders) && res.workOrders.length) state.workOrders = res.workOrders;
+            if (Array.isArray(res.downtimes)) state.downtimes = res.downtimes;
+            if (Array.isArray(res.hourlyOutput)) state.hourlyOutput = res.hourlyOutput;
+            if (res.settings && Object.keys(res.settings).length) {
+              state.settings = Object.assign({}, state.settings, {
+                oeeTarget: Number(res.settings.oeeTarget) || state.settings.oeeTarget,
+                tempWarning: Number(res.settings.tempWarning) || state.settings.tempWarning,
+                tempCritical: Number(res.settings.tempCritical) || state.settings.tempCritical,
+                refreshIntervalSec: Number(res.settings.refreshIntervalSec) || state.settings.refreshIntervalSec
+              });
+              syncSettingsInputs();
+            }
+          }
+          renderAll();
+          updateLiveButtons();
+          if (manual) showToast('Data tersinkron dari Google Sheets');
+        })
+        .withFailureHandler(err => {
+          isSyncing = false;
+          updateLiveButtons();
+          console.error('GAS sync error:', err);
+          if (manual) showToast('Gagal sync Sheets, gunakan data lokal');
+        })
+        .getDashboardData(shift);
+    }
+
+    /* ============================================================
+       SIDEBAR TOGGLE (TOPBAR + RAIL + LOGO + CTRL+B)
+       ============================================================ */
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    const topbarToggleBtn = document.getElementById('topbarSidebarToggle');
+    const topbarToggleIcon = document.getElementById('topbarToggleIcon');
+
+    function resizeAllCharts() {
+      Object.values(charts).forEach(c => {
+        if (c && typeof c.resize === 'function') c.resize();
+      });
+    }
+
+    function syncSidebarUI() {
+      const mobileOpen = sidebar.classList.contains('mobile-open');
+      if (isMobile()) {
+        topbarToggleBtn.setAttribute('aria-expanded', String(mobileOpen));
+        topbarToggleBtn.setAttribute('aria-label', mobileOpen ? 'Tutup Menu' : 'Buka Menu');
+        topbarToggleIcon.innerHTML = mobileOpen
+          ? '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>'
+          : '<line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/>';
+      } else {
+        sidebar.classList.toggle('collapsed', sidebarCollapsed);
+        document.getElementById('settingsSidebarToggle').checked = sidebarCollapsed;
+        topbarToggleBtn.setAttribute('aria-expanded', String(!sidebarCollapsed));
+        topbarToggleBtn.title = sidebarCollapsed ? 'Buka Sidebar • Ctrl+B' : 'Ciutkan Sidebar • Ctrl+B';
+        topbarToggleIcon.innerHTML = sidebarCollapsed
+          ? '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/>'
+          : '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/>';
+      }
+      setTimeout(resizeAllCharts, 290);
+    }
+
+    function toggleSidebar() {
+      if (isMobile()) {
+        const opening = !sidebar.classList.contains('mobile-open');
+        sidebar.classList.toggle('mobile-open', opening);
+        sidebarOverlay.classList.toggle('show', opening);
+      } else {
+        sidebarCollapsed = !sidebarCollapsed;
+        savePrefs();
+      }
+      syncSidebarUI();
+    }
+
+    function closeMobileDrawer() {
+      sidebar.classList.remove('mobile-open');
+      sidebarOverlay.classList.remove('show');
+      syncSidebarUI();
+    }
+
+    topbarToggleBtn.addEventListener('click', toggleSidebar);
+    document.getElementById('sidebarCollapseBtn').addEventListener('click', () => {
+      sidebarCollapsed = true; savePrefs(); syncSidebarUI();
+    });
+    document.getElementById('sidebarExpandBtn').addEventListener('click', () => {
+      sidebarCollapsed = false; savePrefs(); syncSidebarUI();
+    });
+    document.getElementById('sidebarBrandBtn').addEventListener('click', () => {
+      if (!isMobile() && sidebarCollapsed) {
+        sidebarCollapsed = false; savePrefs(); syncSidebarUI();
+      } else {
+        navigateTo('ringkasan');
+      }
+    });
+    document.getElementById('mobileCloseBtn').addEventListener('click', closeMobileDrawer);
+    sidebarOverlay.addEventListener('click', closeMobileDrawer);
+    document.getElementById('settingsSidebarToggle').addEventListener('change', (e) => {
+      sidebarCollapsed = e.target.checked; savePrefs(); syncSidebarUI();
+    });
+
+    window.addEventListener('resize', () => {
+      if (!isMobile()) {
+        sidebar.classList.remove('mobile-open');
+        sidebarOverlay.classList.remove('show');
+      }
+      updateResponsivePlaceholder();
+      syncSidebarUI();
+    });
+
+    /* ============================================================
+       NAVIGATION, THEME, ACCENT, CLOCK & KIOSK
+       ============================================================ */
+    const PAGE_TITLES = {
+      ringkasan: 'Ringkasan Produksi',
+      analitik: 'Analitik & OEE',
+      mesin: 'Status Mesin',
+      workorder: 'Work Order',
+      pengaturan: 'Laporan & Pengaturan'
+    };
+
+    function navigateTo(pageId) {
+      document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById(`page-${pageId}`);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.page === pageId));
+      document.getElementById('pageTitleTop').textContent = PAGE_TITLES[pageId] || 'Ringkasan Produksi';
+      if (isMobile()) closeMobileDrawer();
+      if (pageId === 'analitik') setTimeout(renderAnalyticsCharts, 60);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    document.querySelectorAll('.nav-item').forEach(btn => btn.addEventListener('click', () => navigateTo(btn.dataset.page)));
+
+    function syncThemeUI() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      document.getElementById('themeIconSun').style.display = isDark ? 'block' : 'none';
+      document.getElementById('themeIconMoon').style.display = isDark ? 'none' : 'block';
+      document.getElementById('settingsDarkToggle').checked = isDark;
+      const acc = document.documentElement.getAttribute('data-accent');
+      document.querySelectorAll('.accent-swatch').forEach(s => s.classList.toggle('active', s.dataset.accentPick === acc));
+      syncRootBg();
+    }
+
+    function toggleTheme() {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      syncThemeUI(); savePrefs();
+      renderMainCharts();
+      if (document.getElementById('page-analitik').classList.contains('active')) renderAnalyticsCharts();
+      showToast(`Tema: ${next === 'dark' ? 'Obsidian Dark' : 'Crisp Light'}`);
+    }
+
+    function setAccent(acc) {
+      document.documentElement.setAttribute('data-accent', acc);
+      syncThemeUI(); savePrefs();
+      renderMainCharts();
+      if (document.getElementById('page-analitik').classList.contains('active')) renderAnalyticsCharts();
+      showToast(`Aksen: ${acc.charAt(0).toUpperCase() + acc.slice(1)}`);
+    }
+
+    document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+    document.getElementById('settingsDarkToggle').addEventListener('change', toggleTheme);
+    document.querySelectorAll('.accent-swatch').forEach(b => b.addEventListener('click', () => setAccent(b.dataset.accentPick)));
+
+    function toggleKioskMode() {
+      document.body.classList.toggle('kiosk-mode');
+      const on = document.body.classList.contains('kiosk-mode');
+      if (on && document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else if (!on && document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+      setTimeout(resizeAllCharts, 200);
+    }
+    document.getElementById('kioskToggleBtn').addEventListener('click', toggleKioskMode);
+    document.getElementById('kioskExitBtn').addEventListener('click', toggleKioskMode);
+
+    function updateClock() {
+      const now = new Date();
+      const full = now.toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour12: false });
+      const short = now.toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hour12: false });
+      document.getElementById('liveClockWib').textContent = `${full} WIB`;
+      document.getElementById('mobileClockWib').textContent = `${short} WIB`;
+    }
+    setInterval(updateClock, 1000); updateClock();
+
+    /* Cursor Glow on desktop pointer only */
+    document.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const card = e.target.closest('.card, .kpi-card');
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      card.style.setProperty('--my', `${e.clientY - r.top}px`);
+    });
+
+    /* ============================================================
+       KPI, MACHINE STATUS, ALERTS & CHARTS
+       ============================================================ */
+    function statusBadgeClass(st) {
+      const s = String(st || '').toUpperCase();
+      if (s === 'RUNNING' || s === 'IN PROGRESS' || s === 'COMPLETED') return 'badge-running';
+      if (s === 'DOWN' || s === 'HOLD') return 'badge-down';
+      if (s === 'MAINTENANCE' || s === 'PLANNED') return 'badge-warning';
+      return 'badge-idle';
+    }
+
+    function statusLabelId(st) {
+      const map = {
+        'RUNNING': 'Running', 'IDLE': 'Idle', 'DOWN': 'Down', 'MAINTENANCE': 'Maint.',
+        'IN PROGRESS': 'Berjalan', 'COMPLETED': 'Selesai', 'PLANNED': 'Terjadwal', 'HOLD': 'Hold'
+      };
+      return map[String(st || '').toUpperCase()] || st;
+    }
+
+    function renderKPIs() {
+      const m = SHIFT_MULT[currentShift] || 1;
+      const totalActual = Math.round(state.machines.reduce((s, mc) => s + (Number(mc.outputShift) || 0), 0) * m);
+      const totalTarget = Math.round(5400 * m);
+      const pct = Math.min(100, (totalActual / Math.max(1, totalTarget)) * 100);
+
+      const avgA = state.machines.reduce((s, mc) => s + (Number(mc.availability) || 90), 0) / Math.max(1, state.machines.length);
+      const avgP = state.machines.reduce((s, mc) => s + (Number(mc.performance) || 90), 0) / Math.max(1, state.machines.length);
+      const avgQ = state.machines.reduce((s, mc) => s + (Number(mc.quality) || 98), 0) / Math.max(1, state.machines.length);
+      const oee = (avgA / 100) * (avgP / 100) * (avgQ / 100) * 100;
+
+      document.getElementById('kpiOutputActual').textContent = fmtNum(totalActual);
+      document.getElementById('kpiOutputTarget').textContent = fmtNum(totalTarget);
+      document.getElementById('kpiOutputPct').textContent = `${pct.toFixed(1)}%`;
+      document.getElementById('kpiOutputBar').style.width = `${pct}%`;
+
+      const oeeEl = document.getElementById('kpiOeeVal');
+      oeeEl.textContent = `${oee.toFixed(1)}%`;
+      oeeEl.style.color = oee >= state.settings.oeeTarget ? 'var(--emerald)' : 'var(--amber)';
+      document.getElementById('kpiApqText').textContent = `A ${avgA.toFixed(0)}% • P ${avgP.toFixed(0)}% • Q ${avgQ.toFixed(1)}%`;
+
+      const filteredDt = currentShift === 'ALL'
+        ? state.downtimes
+        : state.downtimes.filter(d => String(d.shift) === currentShift);
+      const dtTotal = filteredDt.reduce((s, d) => s + (Number(d.durationMin) || 0), 0);
+      const causeMap = {};
+      filteredDt.forEach(d => { causeMap[d.category] = (causeMap[d.category] || 0) + (Number(d.durationMin) || 0); });
+      const topCause = Object.entries(causeMap).sort((a, b) => b[1] - a[1])[0]?.[0] || '-';
+      document.getElementById('kpiDowntimeMin').textContent = dtTotal;
+      document.getElementById('kpiDowntimeCount').textContent = filteredDt.length;
+      document.getElementById('kpiTopCause').textContent = topCause;
+
+      const rejUnits = Math.round(state.machines.reduce((s, mc) => s + (Number(mc.rejectShift) || 0), 0) * m);
+      const rejRate = (rejUnits / Math.max(1, totalActual)) * 100;
+      document.getElementById('kpiRejectRate').textContent = `${rejRate.toFixed(2)}%`;
+      document.getElementById('kpiRejectUnits').textContent = rejUnits;
+      const rejSt = document.getElementById('kpiRejectStatus');
+      rejSt.textContent = rejRate <= 2.0 ? 'Aman' : 'Waspada';
+      rejSt.style.color = rejRate <= 2.0 ? 'var(--emerald)' : 'var(--rose)';
+
+      const running = state.machines.filter(x => x.status === 'RUNNING').length;
+      const issues = state.machines.filter(x => x.status === 'DOWN' || x.status === 'MAINTENANCE').length;
+      document.getElementById('kpiActiveMachines').textContent = running;
+      document.getElementById('navAlertBadge').textContent = issues;
+    }
+
+    function renderCompactMachines() {
+      document.getElementById('compactMachineList').innerHTML = state.machines.map(mc => `
+        <div class="cm-row">
+          <div class="cm-info">
+            <div class="cm-id mono">${mc.id} <span style="color:var(--text-muted);font-weight:500;">• ${mc.line}</span></div>
+            <div class="cm-name">${mc.name}</div>
+          </div>
+          <span class="badge ${statusBadgeClass(mc.status)}">${statusLabelId(mc.status)}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderAlerts() {
+      document.getElementById('liveAlertFeed').innerHTML = state.alerts.map(a => `
+        <div class="feed-item">
+          <span style="width:9px;height:9px;border-radius:50%;background:${a.color};margin-top:5px;flex-shrink:0;"></span>
+          <div class="feed-body"><strong>${a.title}</strong><span>${a.sub}</span></div>
+          <span class="feed-time">${a.time}</span>
+        </div>
+      `).join('');
+    }
+
+    function hasChartJs() { return typeof Chart !== 'undefined'; }
+
+    function renderMainCharts() {
+      if (!hasChartJs()) {
+        document.getElementById('hourlyChartBox').innerHTML = '<div class="chart-fallback">Grafik offline — periksa koneksi CDN Chart.js.</div>';
+        document.getElementById('paretoChartBox').innerHTML = '<div class="chart-fallback">Grafik offline — periksa koneksi CDN Chart.js.</div>';
+        return;
+      }
+
+      const m = SHIFT_MULT[currentShift] || 1;
+      let act, tgt;
+      if (chartLineFilter === 'Semua') {
+        act = HOURS_LABEL.map((_, i) => Math.round(Object.values(HOURLY_BASE).reduce((s, v) => s + v.actual[i], 0) * m));
+        tgt = HOURS_LABEL.map(() => Math.round(Object.values(HOURLY_BASE).reduce((s, v) => s + v.target, 0) * m));
+      } else {
+        act = HOURLY_BASE[chartLineFilter].actual.map(v => Math.round(v * m));
+        tgt = HOURS_LABEL.map(() => Math.round(HOURLY_BASE[chartLineFilter].target * m));
+      }
+
+      if (charts.hourly) charts.hourly.destroy();
+      charts.hourly = new Chart(document.getElementById('hourlyOutputChart'), {
+        type: 'bar',
+        data: {
+          labels: HOURS_LABEL,
+          datasets: [
+            { label: 'Aktual', data: act, backgroundColor: getCssVar('--accent'), borderRadius: 6, order: 2 },
+            { label: 'Target', data: tgt, type: 'line', borderColor: getCssVar('--text-muted'), borderDash: [5, 4], borderWidth: 2, pointRadius: 0, order: 1 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 220 },
+          plugins: { legend: { labels: { color: getCssVar('--text-secondary'), boxWidth: 12, font: { size: 11 } } } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: getCssVar('--chart-tick'), font: { size: 10 } } },
+            y: { grid: { color: getCssVar('--chart-grid') }, ticks: { color: getCssVar('--chart-tick'), font: { size: 10 } } }
+          }
+        }
+      });
+
+      const causeMap = {};
+      state.downtimes.forEach(d => { causeMap[d.category] = (causeMap[d.category] || 0) + (Number(d.durationMin) || 0); });
+      const sorted = Object.entries(causeMap).sort((a, b) => b[1] - a[1]);
+      if (!sorted.length) sorted.push(['Tidak ada', 0]);
+      const sumP = sorted.reduce((s, x) => s + x[1], 0) || 1;
+      let cum = 0;
+      const cumPct = sorted.map(x => { cum += x[1]; return Math.round((cum / sumP) * 100); });
+
+      if (charts.pareto) charts.pareto.destroy();
+      charts.pareto = new Chart(document.getElementById('paretoChart'), {
+        type: 'bar',
+        data: {
+          labels: sorted.map(x => x[0]),
+          datasets: [
+            { label: 'Menit', data: sorted.map(x => x[1]), backgroundColor: '#f59e0b', borderRadius: 6, yAxisID: 'y' },
+            { label: 'Kumulatif %', data: cumPct, type: 'line', borderColor: '#f43f5e', borderWidth: 2, tension: 0.3, yAxisID: 'y1' }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 220 },
+          plugins: { legend: { labels: { color: getCssVar('--text-secondary'), boxWidth: 12, font: { size: 11 } } } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: getCssVar('--chart-tick'), font: { size: 10 } } },
+            y: { grid: { color: getCssVar('--chart-grid') }, ticks: { color: getCssVar('--chart-tick'), font: { size: 10 } } },
+            y1: { position: 'right', min: 0, max: 100, grid: { display: false }, ticks: { color: '#f43f5e', font: { size: 10 }, callback: v => `${v}%` } }
+          }
+        }
+      });
+    }
+
+    function renderAnalyticsCharts() {
+      if (!hasChartJs()) return;
+      const lines = ['Line A', 'Line B', 'Line C', 'Line D'];
+      const avg = (arr, fn) => arr.reduce((s, x) => s + fn(x), 0) / Math.max(1, arr.length);
+      const lineStats = lines.map(ln => {
+        const ms = state.machines.filter(m => m.line === ln);
+        const a = avg(ms, x => Number(x.availability) || 90);
+        const p = avg(ms, x => Number(x.performance) || 90);
+        const q = avg(ms, x => Number(x.quality) || 98);
+        return { ln, a, p, q, oee: (a / 100) * (p / 100) * (q / 100) * 100 };
+      });
+
+      if (charts.oeeLine) charts.oeeLine.destroy();
+      charts.oeeLine = new Chart(document.getElementById('oeeLineChart'), {
+        type: 'bar',
+        data: {
+          labels: lines,
+          datasets: [
+            { label: 'Avail.', data: lineStats.map(x => Number(x.a.toFixed(1))), backgroundColor: '#10b981', borderRadius: 5 },
+            { label: 'Perf.', data: lineStats.map(x => Number(x.p.toFixed(1))), backgroundColor: getCssVar('--accent'), borderRadius: 5 },
+            { label: 'Quality', data: lineStats.map(x => Number(x.q.toFixed(1))), backgroundColor: '#0ea5e9', borderRadius: 5 },
+            { label: 'OEE', data: lineStats.map(x => Number(x.oee.toFixed(1))), backgroundColor: '#f59e0b', borderRadius: 5 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: getCssVar('--text-secondary'), boxWidth: 11, font: { size: 11 } } } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: getCssVar('--chart-tick') } },
+            y: { min: 60, max: 100, grid: { color: getCssVar('--chart-grid') }, ticks: { color: getCssVar('--chart-tick'), callback: v => `${v}%` } }
+          }
+        }
+      });
+
+      if (charts.reject) charts.reject.destroy();
+      charts.reject = new Chart(document.getElementById('rejectDoughnutChart'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Dimensi', 'Permukaan', 'Assembly', 'Segel', 'Lainnya'],
+          datasets: [{ data: [34, 26, 18, 14, 8], backgroundColor: ['#f43f5e', '#f59e0b', getCssVar('--accent'), '#0ea5e9', '#10b981'], borderWidth: 0 }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, cutout: '64%',
+          plugins: { legend: { position: 'bottom', labels: { color: getCssVar('--text-secondary'), boxWidth: 10, font: { size: 11 } } } }
+        }
+      });
+
+      if (charts.oeeTrend) charts.oeeTrend.destroy();
+      charts.oeeTrend = new Chart(document.getElementById('oeeTrendChart'), {
+        type: 'line',
+        data: {
+          labels: ['21 Des', '22 Des', '23 Des', '24 Des', '25 Des', '26 Des', '27 Des'],
+          datasets: [
+            { label: 'OEE (%)', data: [82.4, 84.0, 83.2, 86.1, 85.6, 86.9, 85.1], borderColor: getCssVar('--accent'), backgroundColor: getCssVar('--accent-soft'), fill: true, tension: 0.4, yAxisID: 'y' },
+            { label: 'Output', data: [4950, 5120, 5040, 5380, 5290, 5410, 5239], borderColor: '#10b981', borderDash: [5, 4], tension: 0.35, yAxisID: 'y1' }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: getCssVar('--text-secondary'), boxWidth: 11, font: { size: 11 } } } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: getCssVar('--chart-tick') } },
+            y: { min: 75, max: 95, grid: { color: getCssVar('--chart-grid') }, ticks: { color: getCssVar('--chart-tick'), callback: v => `${v}%` } },
+            y1: { position: 'right', grid: { display: false }, ticks: { color: '#10b981' } }
+          }
+        }
+      });
+
+      let hm = `<div class="heatmap-grid"><div class="hm-head"></div>${HOURS_LABEL.map(h => `<div class="hm-head">${h}</div>`).join('')}`;
+      lines.forEach(ln => {
+        const b = HOURLY_BASE[ln];
+        hm += `<div class="hm-label">${ln}</div>`;
+        b.actual.forEach(v => {
+          const eff = Math.round((v / b.target) * 100);
+          const bg = eff >= 95 ? 'rgba(16,185,129,0.28)' : eff >= 85 ? 'rgba(99,102,241,0.24)' : eff >= 75 ? 'rgba(245,158,11,0.26)' : 'rgba(244,63,94,0.32)';
+          const col = eff >= 95 ? 'var(--emerald)' : eff >= 85 ? 'var(--accent)' : eff >= 75 ? 'var(--amber)' : 'var(--rose)';
+          hm += `<div class="hm-cell" style="background:${bg};color:${col};">${eff}%</div>`;
+        });
+      });
+      document.getElementById('efficiencyHeatmap').innerHTML = hm + '</div>';
+    }
+
+    /* ============================================================
+       MACHINES PAGE & STATUS UPDATES
+       ============================================================ */
+    function changeMachineStatus(id, newStatus) {
+      const mc = state.machines.find(m => m.id === id);
+      if (!mc) return;
+      mc.status = newStatus;
+      if (newStatus === 'RUNNING') mc.temp = Math.min(mc.temp, 68);
+      state.alerts.unshift({
+        title: `${mc.id} diubah ke ${statusLabelId(newStatus)}`,
+        sub: `${mc.line} • ${mc.name}`,
+        time: 'Baru saja',
+        color: newStatus === 'RUNNING' ? 'var(--emerald)' : newStatus === 'DOWN' ? 'var(--rose)' : 'var(--amber)'
+      });
+      renderAll();
+      if (IS_GAS) {
+        google.script.run
+          .withFailureHandler(err => console.error(err))
+          .updateMachineStatus({ machineId: id, status: newStatus, shiftFilter: currentShift });
+      }
+      showToast(`${id} → ${statusLabelId(newStatus)}`);
+    }
+
+    function renderMachines() {
+      const q = document.getElementById('machineSearchInput').value.toLowerCase();
+      const list = state.machines.filter(mc => {
+        const ms = machineFilterStatus === 'Semua' || String(mc.status).toUpperCase() === machineFilterStatus;
+        const mq = mc.id.toLowerCase().includes(q) || mc.name.toLowerCase().includes(q) || String(mc.operator).toLowerCase().includes(q);
+        return ms && mq;
+      });
+
+      document.getElementById('machineGridView').innerHTML = list.map(mc => {
+        const oee = ((Number(mc.availability) || 90) / 100) * ((Number(mc.performance) || 90) / 100) * ((Number(mc.quality) || 98) / 100) * 100;
+        const pct = Math.min(100, Math.round(((Number(mc.outputShift) || 0) / Math.max(1, (Number(mc.targetPerHour) || 200) * 4)) * 100));
+        const hot = Number(mc.temp) >= state.settings.tempWarning;
+        return `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
+              <div style="min-width:0;">
+                <div class="mono" style="font-size:11px;color:var(--accent);font-weight:700;">${mc.id} • ${mc.line}</div>
+                <div style="font-size:13.5px;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${mc.name}</div>
+              </div>
+              <span class="badge ${statusBadgeClass(mc.status)}">${statusLabelId(mc.status)}</span>
+            </div>
+            <div class="machine-metrics">
+              <div class="mm-box"><div class="mm-lbl">Suhu</div><div class="mm-val mono" style="color:${hot ? 'var(--rose)' : 'inherit'}">${mc.temp}°C</div></div>
+              <div class="mm-box"><div class="mm-lbl">Cycle</div><div class="mm-val mono">${Number(mc.cycleTime || 0).toFixed(1)}s</div></div>
+              <div class="mm-box"><div class="mm-lbl">Output</div><div class="mm-val mono">${fmtNum(mc.outputShift)}</div></div>
+              <div class="mm-box"><div class="mm-lbl">OEE</div><div class="mm-val mono" style="color:${oee >= state.settings.oeeTarget ? 'var(--emerald)' : 'var(--amber)'}">${oee.toFixed(1)}%</div></div>
+            </div>
+            <div class="progress-track" style="margin-top:10px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <div class="mc-actions">
+              <button type="button" class="btn-ghost" style="flex:1;height:30px;font-size:11px;padding:0 8px;" onclick="openDowntimeModal('${mc.id}')">Lapor DT</button>
+              ${mc.status !== 'RUNNING'
+                ? `<button type="button" class="btn-success" style="flex:1;" onclick="changeMachineStatus('${mc.id}','RUNNING')">Jalankan</button>`
+                : `<button type="button" class="btn-ghost" style="flex:1;height:30px;font-size:11px;padding:0 8px;" onclick="changeMachineStatus('${mc.id}','IDLE')">Idle</button>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('machineTableBody').innerHTML = list.map(mc => {
+        const oee = ((Number(mc.availability) || 90) / 100) * ((Number(mc.performance) || 90) / 100) * ((Number(mc.quality) || 98) / 100) * 100;
+        return `
+          <tr>
+            <td class="mono" style="font-weight:700;">${mc.id}</td>
+            <td><strong>${mc.name}</strong><div style="font-size:11px;color:var(--text-muted);">${mc.line}</div></td>
+            <td><span class="badge ${statusBadgeClass(mc.status)}">${statusLabelId(mc.status)}</span></td>
+            <td class="mono" style="color:${mc.temp >= state.settings.tempWarning ? 'var(--rose)' : 'inherit'};font-weight:700;">${mc.temp}°C</td>
+            <td class="mono">${Number(mc.cycleTime || 0).toFixed(1)}s</td>
+            <td class="mono">${fmtNum(mc.outputShift)}</td>
+            <td class="mono">${oee.toFixed(1)}%</td>
+            <td>${mc.operator}</td>
+            <td>
+              ${mc.status !== 'RUNNING'
+                ? `<button type="button" class="btn-success" onclick="changeMachineStatus('${mc.id}','RUNNING')">Jalankan</button>`
+                : `<button type="button" class="btn-ghost" style="height:28px;font-size:11px;padding:0 8px;" onclick="openDowntimeModal('${mc.id}')">DT</button>`}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('machineSearchInput').addEventListener('input', renderMachines);
+    document.querySelectorAll('#machineStatusFilters .filter-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#machineStatusFilters .filter-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active'); machineFilterStatus = btn.dataset.status; renderMachines();
+      });
+    });
+    document.querySelectorAll('#machineViewToggle .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#machineViewToggle .seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const g = btn.dataset.view === 'grid';
+        document.getElementById('machineGridView').style.display = g ? 'grid' : 'none';
+        document.getElementById('machineTableView').style.display = g ? 'none' : 'block';
+      });
+    });
+
+    /* Downtime Modal */
+    function openDowntimeModal(preselect) {
+      document.getElementById('dtMachineSelect').innerHTML = state.machines.map(m =>
+        `<option value="${m.id}" ${m.id === preselect ? 'selected' : ''}>${m.id} — ${m.name} (${m.line})</option>`
+      ).join('');
+      document.getElementById('downtimeModalBackdrop').classList.add('show');
+    }
+    function closeDowntimeModal() { document.getElementById('downtimeModalBackdrop').classList.remove('show'); }
+
+    document.getElementById('downtimeForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const machineId = document.getElementById('dtMachineSelect').value;
+      const category = document.getElementById('dtCategorySelect').value;
+      const durationMin = parseInt(document.getElementById('dtMinutesInput').value, 10) || 20;
+      const notes = document.getElementById('dtNotesInput').value.trim();
+      const mc = state.machines.find(m => m.id === machineId);
+      const shiftVal = currentShift === 'ALL' ? 'Shift 1' : currentShift;
+
+      const payload = {
+        machineId, line: mc ? mc.line : '', category, durationMin,
+        operator: mc ? mc.operator : 'Operator', notes, shift: shiftVal,
+        machineStatus: 'DOWN', shiftFilter: currentShift
+      };
+
+      if (mc) mc.status = 'DOWN';
+      state.downtimes.unshift({
+        id: 'DT-' + String(state.downtimes.length + 1).padStart(3, '0'),
+        timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+        ...payload, status: 'OPEN'
+      });
+      state.alerts.unshift({ title: `Downtime baru: ${machineId} (${category})`, sub: `${durationMin} mnt — ${notes}`, time: 'Baru saja', color: 'var(--rose)' });
+
+      closeDowntimeModal();
+      document.getElementById('dtNotesInput').value = '';
+      renderAll();
+
+      if (IS_GAS) {
+        google.script.run
+          .withFailureHandler(err => console.error(err))
+          .reportDowntime(payload);
+      }
+      showToast(`Downtime ${machineId} (${durationMin} mnt) tercatat`);
+    });
+
+    /* ============================================================
+       WORK ORDERS PAGE & MODAL
+       ============================================================ */
+    function renderWorkOrders() {
+      document.getElementById('woSumRun').textContent = state.workOrders.filter(w => w.status === 'IN PROGRESS').length;
+      document.getElementById('woSumDone').textContent = state.workOrders.filter(w => w.status === 'COMPLETED').length;
+      document.getElementById('woSumWait').textContent = state.workOrders.filter(w => w.status === 'PLANNED').length;
+      document.getElementById('woSumHold').textContent = state.workOrders.filter(w => w.status === 'HOLD').length;
+
+      const q = document.getElementById('woSearchInput').value.toLowerCase();
+      let list = state.workOrders.filter(w => {
+        const ms = woFilterStatus === 'Semua' || String(w.status).toUpperCase() === woFilterStatus;
+        const mq = String(w.woNumber).toLowerCase().includes(q) || String(w.product).toLowerCase().includes(q) || String(w.line).toLowerCase().includes(q);
+        return ms && mq;
+      });
+      list.sort((a, b) => {
+        const k = woSort.key;
+        const va = k === 'progress' ? (Number(a.actualQty) / Math.max(1, Number(a.targetQty))) : a[k];
+        const vb = k === 'progress' ? (Number(b.actualQty) / Math.max(1, Number(b.targetQty))) : b[k];
+        return typeof va === 'number'
+          ? (woSort.dir === 'asc' ? va - vb : vb - va)
+          : (woSort.dir === 'asc' ? String(va).localeCompare(String(vb)) : String(vb).localeCompare(String(va)));
+      });
+
+      document.getElementById('woTableBody').innerHTML = list.map(w => {
+        const pct = Math.min(100, Math.round(((Number(w.actualQty) || 0) / Math.max(1, Number(w.targetQty) || 1)) * 100));
+        return `
+          <tr>
+            <td class="mono" style="font-weight:700;color:var(--accent);">${w.woNumber}</td>
+            <td><strong>${w.product}</strong></td>
+            <td>${w.line} <span style="color:var(--text-muted);font-size:11.5px;">• ${w.machineId}</span></td>
+            <td style="min-width:130px;">
+              <div class="mono" style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;"><span>${fmtNum(w.actualQty)}</span><span>${pct}%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+            </td>
+            <td class="mono">${fmtNum(w.targetQty)}</td>
+            <td class="mono" style="font-size:12px;color:var(--text-muted);">${w.dueDate}</td>
+            <td><span class="badge ${statusBadgeClass(w.status)}">${statusLabelId(w.status)}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+    document.getElementById('woSearchInput').addEventListener('input', renderWorkOrders);
+    document.querySelectorAll('#woStatusFilters .filter-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#woStatusFilters .filter-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active'); woFilterStatus = btn.dataset.status; renderWorkOrders();
+      });
+    });
+    document.querySelectorAll('#page-workorder th.sortable').forEach(th => {
+      th.addEventListener('click', () => {
+        const k = th.dataset.sort;
+        woSort.dir = woSort.key === k && woSort.dir === 'asc' ? 'desc' : 'asc';
+        woSort.key = k; renderWorkOrders();
+      });
+    });
+
+    function openAddWoModal() {
+      document.getElementById('woMachineInput').innerHTML = state.machines.map(m => `<option value="${m.id}">${m.id} (${m.line})</option>`).join('');
+      document.getElementById('addWoModalBackdrop').classList.add('show');
+    }
+    function closeAddWoModal() { document.getElementById('addWoModalBackdrop').classList.remove('show'); }
+
+    document.getElementById('addWoForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const machineId = document.getElementById('woMachineInput').value;
+      const mc = state.machines.find(m => m.id === machineId);
+      const woNumber = `WO-2026-${String(state.workOrders.length + 1).padStart(3, '0')}`;
+      const payload = {
+        woNumber,
+        product: document.getElementById('woProductInput').value.trim(),
+        machineId,
+        line: mc ? mc.line : 'Line A',
+        shift: currentShift === 'ALL' ? 'Shift 1' : currentShift,
+        targetQty: parseInt(document.getElementById('woTargetInput').value, 10) || 1000,
+        actualQty: document.getElementById('woStatusInput').value === 'IN PROGRESS' ? 20 : 0,
+        rejectQty: 0,
+        status: document.getElementById('woStatusInput').value,
+        dueDate: document.getElementById('woDueInput').value,
+        shiftFilter: currentShift
+      };
+      state.workOrders.unshift(payload);
+      closeAddWoModal();
+      document.getElementById('woProductInput').value = '';
+      renderWorkOrders();
+      if (IS_GAS) {
+        google.script.run
+          .withFailureHandler(err => console.error(err))
+          .addWorkOrder(payload);
+      }
+      showToast(`Work Order ${woNumber} ditambahkan`);
+    });
+
+    /* ============================================================
+       AI COPILOT
+       ============================================================ */
+    function runAi(prompt) {
+      const q = String(prompt || '').toLowerCase();
+      const out = document.getElementById('aiResponseText');
+      if (q.includes('berisiko') || q.includes('mesin')) {
+        const risky = [...state.machines].sort((a, b) => (Number(b.temp) || 0) - (Number(a.temp) || 0))[0];
+        out.innerHTML = `<strong>Mesin Paling Berisiko:</strong> <strong>${risky.id} (${risky.name})</strong> di ${risky.line} — suhu <strong class="mono">${risky.temp}°C</strong>, status <strong>${statusLabelId(risky.status)}</strong>. Segera lakukan inspeksi pendingin / tekanan.`;
+      } else if (q.includes('bottleneck')) {
+        const causeMap = {};
+        state.downtimes.forEach(d => { causeMap[d.category] = (causeMap[d.category] || 0) + (Number(d.durationMin) || 0); });
+        const top = Object.entries(causeMap).sort((a, b) => b[1] - a[1])[0] || ['-', 0];
+        out.innerHTML = `<strong>Bottleneck Shift Ini:</strong> Penyebab downtime terbesar adalah <strong>${top[0]} (${top[1]} menit)</strong>. Prioritaskan percepatan changeover dan ketersediaan material Line B.`;
+      } else {
+        out.innerHTML = `<strong>Rekomendasi Tekan Reject:</strong> Fokuskan kalibrasi ulang pada mesin <strong>MC-03 & MC-04</strong> serta inspeksi awal dimensi batch untuk menjaga reject rate di bawah <strong>1,5%</strong>.`;
+      }
+      document.getElementById('aiResponseBox').classList.add('show');
+    }
+    document.getElementById('aiCopilotForm').addEventListener('submit', (e) => {
+      e.preventDefault(); runAi(document.getElementById('aiInput').value);
+    });
+    document.querySelectorAll('.ai-chip').forEach(c => {
+      c.addEventListener('click', () => {
+        document.getElementById('aiInput').value = c.dataset.prompt;
+        runAi(c.dataset.prompt);
+      });
+    });
+
+    /* ============================================================
+       CSV EXPORT, COMMAND PALETTE & SHORTCUTS
+       ============================================================ */
+    function exportCsv(type) {
+      let rows = [], file = 'aethermes-export.csv';
+      if (type === 'workorder') {
+        file = 'aethermes-work-orders.csv';
+        rows = [['ID WO', 'Produk', 'Line', 'Mesin', 'Aktual', 'Target', 'Tenggat', 'Status'], ...state.workOrders.map(w => [w.woNumber, w.product, w.line, w.machineId, w.actualQty, w.targetQty, w.dueDate, w.status])];
+      } else if (type === 'downtime') {
+        file = 'aethermes-log-downtime.csv';
+        rows = [['ID', 'Waktu', 'Shift', 'Mesin', 'Kategori', 'Durasi (mnt)', 'Catatan'], ...state.downtimes.map(d => [d.id, d.timestamp, d.shift, d.machineId, d.category, d.durationMin, d.notes])];
+      } else {
+        file = 'aethermes-status-mesin.csv';
+        rows = [['ID', 'Nama', 'Line', 'Status', 'Suhu (C)', 'Cycle', 'Output', 'Operator'], ...state.machines.map(m => [m.id, m.name, m.line, m.status, m.temp, m.cycleTime, m.outputShift, m.operator])];
+      }
+      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = file; a.click(); URL.revokeObjectURL(url);
+      showToast(`Mengunduh ${file}`);
+    }
+
+    const COMMANDS = [
+      { label: 'Toggle Sidebar (Buka / Ciutkan)', hint: 'Ctrl+B', action: toggleSidebar },
+      { label: 'Ringkasan Produksi', hint: 'Halaman', action: () => navigateTo('ringkasan') },
+      { label: 'Analitik & OEE', hint: 'Halaman', action: () => navigateTo('analitik') },
+      { label: 'Status Mesin & Floor Map', hint: 'Halaman', action: () => navigateTo('mesin') },
+      { label: 'Work Order & Jadwal', hint: 'Halaman', action: () => navigateTo('workorder') },
+      { label: 'Laporan & Pengaturan', hint: 'Halaman', action: () => navigateTo('pengaturan') },
+      { label: 'Laporkan Downtime Mesin', hint: 'Aksi', action: () => openDowntimeModal() },
+      { label: 'Tambah Work Order Baru', hint: 'Aksi', action: () => openAddWoModal() },
+      { label: 'Mode Layar TV / Kiosk', hint: 'Tampilan', action: toggleKioskMode },
+      { label: 'Ganti Tema Gelap / Terang', hint: 'Tampilan', action: toggleTheme }
+    ];
+
+    function openCmd() {
+      document.getElementById('cmdBackdrop').classList.add('show');
+      const inp = document.getElementById('cmdSearchInput');
+      inp.value = ''; renderCmd(''); setTimeout(() => inp.focus(), 40);
+    }
+    function closeCmd() { document.getElementById('cmdBackdrop').classList.remove('show'); }
+    function renderCmd(q) {
+      const m = COMMANDS.filter(c => c.label.toLowerCase().includes(q.toLowerCase()));
+      document.getElementById('cmdResults').innerHTML = m.map(c =>
+        `<button type="button" class="cmd-item" data-lbl="${c.label}"><span>✦ ${c.label}</span><span class="cmd-kbd">${c.hint}</span></button>`
+      ).join('');
+      document.querySelectorAll('#cmdResults .cmd-item').forEach(el => {
+        el.addEventListener('click', () => {
+          const found = COMMANDS.find(x => x.label === el.dataset.lbl);
+          if (found) found.action();
+          closeCmd();
+        });
+      });
+    }
+    document.getElementById('cmdTrigger').addEventListener('click', openCmd);
+    document.getElementById('cmdSearchInput').addEventListener('input', e => renderCmd(e.target.value));
+    document.getElementById('cmdBackdrop').addEventListener('click', e => { if (e.target.id === 'cmdBackdrop') closeCmd(); });
+
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target.tagName || '').toLowerCase();
+      const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b' && !isTyping) {
+        e.preventDefault(); toggleSidebar();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        document.getElementById('cmdBackdrop').classList.contains('show') ? closeCmd() : openCmd();
+      } else if (e.key === 'Escape') {
+        closeCmd(); closeDowntimeModal(); closeAddWoModal(); closeMobileDrawer();
+        if (document.body.classList.contains('kiosk-mode')) toggleKioskMode();
+      }
+    });
+
+    /* ============================================================
+       SHIFT FILTER, LINE FILTER, SETTINGS & LIVE LOOP
+       ============================================================ */
+    document.querySelectorAll('#shiftSelector .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#shiftSelector .seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentShift = btn.dataset.shift;
+        if (IS_GAS) syncFromServer(currentShift, true);
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('#lineChartFilter .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#lineChartFilter .seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        chartLineFilter = btn.dataset.line;
+        renderMainCharts();
+      });
+    });
+
+    function syncSettingsInputs() {
+      document.getElementById('threshTempWarn').value = state.settings.tempWarning;
+      document.getElementById('lblThreshWarn').textContent = `${state.settings.tempWarning}°C`;
+      document.getElementById('threshTempCrit').value = state.settings.tempCritical;
+      document.getElementById('lblThreshCrit').textContent = `${state.settings.tempCritical}°C`;
+      document.getElementById('threshOee').value = state.settings.oeeTarget;
+      document.getElementById('lblThreshOee').textContent = `${state.settings.oeeTarget}%`;
+    }
+
+    document.getElementById('threshTempWarn').addEventListener('input', e => {
+      state.settings.tempWarning = Number(e.target.value);
+      document.getElementById('lblThreshWarn').textContent = `${e.target.value}°C`;
+      renderMachines();
+    });
+    document.getElementById('threshTempCrit').addEventListener('input', e => {
+      state.settings.tempCritical = Number(e.target.value);
+      document.getElementById('lblThreshCrit').textContent = `${e.target.value}°C`;
+    });
+    document.getElementById('threshOee').addEventListener('input', e => {
+      state.settings.oeeTarget = Number(e.target.value);
+      document.getElementById('lblThreshOee').textContent = `${e.target.value}%`;
+      renderKPIs(); renderMachines();
+    });
+    document.getElementById('refreshIntervalSelect').addEventListener('change', e => {
+      liveIntervalMs = Number(e.target.value);
+      restartLive();
+    });
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      if (IS_GAS) {
+        google.script.run
+          .withSuccessHandler(() => showToast('Pengaturan tersimpan ke Google Sheets'))
+          .withFailureHandler(() => showToast('Gagal menyimpan ke Sheets'))
+          .saveSettings(state.settings);
+      } else {
+        showToast('Pengaturan lokal diperbarui');
+      }
+    });
+    document.getElementById('resetPrefsBtn').addEventListener('click', () => {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      state.machines = JSON.parse(JSON.stringify(DEFAULT_MACHINES));
+      state.workOrders = JSON.parse(JSON.stringify(DEFAULT_WORK_ORDERS));
+      state.downtimes = JSON.parse(JSON.stringify(DEFAULT_DOWNTIMES));
+      document.documentElement.setAttribute('data-theme', 'dark');
+      document.documentElement.setAttribute('data-accent', 'indigo');
+      sidebarCollapsed = false;
+      syncThemeUI(); syncSidebarUI(); renderAll();
+      showToast('Data simulasi & tema direset');
+    });
+
+    function updateLiveButtons() {
+      const label = IS_GAS
+        ? (isSyncing ? 'Sync...' : (liveIntervalMs > 0 ? 'Sync GAS 20s' : 'Sync Jeda'))
+        : (liveIntervalMs > 0 ? `Live ${liveIntervalMs / 1000}s` : 'Live Jeda');
+      const paused = liveIntervalMs <= 0 && !IS_GAS;
+      ['liveToggleBtnDesktop', 'liveToggleBtnMobile'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('paused', paused);
+      });
+      ['liveToggleTextDesktop', 'liveToggleTextMobile'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = label;
+      });
+    }
+
+    function liveTick() {
+      if (IS_GAS) {
+        syncFromServer(currentShift, false);
+        return;
+      }
+      state.machines.forEach(mc => {
+        if (mc.status === 'RUNNING') {
+          mc.outputShift = (Number(mc.outputShift) || 0) + Math.floor(Math.random() * 2) + 1;
+          mc.temp = Math.max(46, Math.min(92, (Number(mc.temp) || 60) + (Math.random() > 0.65 ? (Math.random() > 0.5 ? 1 : -1) : 0)));
+          mc.cycleTime = Math.max(8, Number(((Number(mc.cycleTime) || 12) + (Math.random() - 0.5) * 0.2).toFixed(1)));
+        }
+      });
+      renderKPIs();
+      renderCompactMachines();
+      renderMachines();
+    }
+
+    function restartLive() {
+      clearInterval(liveTimer);
+      updateLiveButtons();
+      if (liveIntervalMs > 0) {
+        liveTimer = setInterval(liveTick, liveIntervalMs);
+      }
+    }
+
+    function onLiveBtnClick() {
+      if (IS_GAS) {
+        syncFromServer(currentShift, true);
+      } else {
+        liveIntervalMs = liveIntervalMs > 0 ? 0 : 5000;
+        document.getElementById('refreshIntervalSelect').value = String(liveIntervalMs);
+        restartLive();
+        showToast(liveIntervalMs > 0 ? 'Live Update aktif (5s)' : 'Live Update dijeda');
+      }
+    }
+    document.getElementById('liveToggleBtnDesktop').addEventListener('click', onLiveBtnClick);
+    document.getElementById('liveToggleBtnMobile').addEventListener('click', onLiveBtnClick);
+
+    function renderAll() {
+      renderKPIs();
+      renderCompactMachines();
+      renderAlerts();
+      renderMainCharts();
+      renderMachines();
+      renderWorkOrders();
+      if (document.getElementById('page-analitik').classList.contains('active')) renderAnalyticsCharts();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPrefs();
+      syncThemeUI();
+      syncSidebarUI();
+      syncSettingsInputs();
+      updateResponsivePlaceholder();
+      if (IS_GAS) {
+        document.getElementById('sidebarEnvLabel').textContent = 'Google Sheets • Live';
+        syncFromServer(currentShift, false);
+      }
+      renderAll();
+      restartLive();
+
+      // Observe content container width changes for crisp Chart.js resizing
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => resizeAllCharts());
+        ro.observe(document.querySelector('.main-content'));
+      }
+    });
+  </script>
+</body>
+</html>
